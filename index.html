@@ -1,0 +1,3102 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Messaging Mockup Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        spotify: {
+                            green: '#1DB954',
+                            bright: '#1ED760',
+                            bg: '#121212',
+                            card: '#181818',
+                            elevated: '#242424',
+                            bubbleThem: '#262626',
+                            text: '#FFFFFF',
+                            subtext: '#B3B3B3'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #0b0b0b;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e2e;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404040;
+        }
+
+        @keyframes eqBar1 {
+            0%, 100% { height: 4px; }
+            50% { height: 12px; }
+        }
+
+        @keyframes eqBar2 {
+            0%, 100% { height: 12px; }
+            50% { height: 5px; }
+        }
+
+        @keyframes eqBar3 {
+            0%, 100% { height: 7px; }
+            50% { height: 13px; }
+        }
+
+        .eq-bar-1 { animation: eqBar1 0.85s ease-in-out infinite; }
+        .eq-bar-2 { animation: eqBar2 0.7s ease-in-out infinite; }
+        .eq-bar-3 { animation: eqBar3 0.95s ease-in-out infinite; }
+
+        .exporting .eq-bar-1 {
+            animation: none !important;
+            height: 6px !important;
+        }
+
+        .exporting .eq-bar-2 {
+            animation: none !important;
+            height: 11px !important;
+        }
+
+        .exporting .eq-bar-3 {
+            animation: none !important;
+            height: 8px !important;
+        }
+
+        .exporting .msg-quick-actions {
+            display: none !important;
+        }
+
+        .chat-text-wrap {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        #crop-stage {
+            touch-action: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-spotify-green selection:text-black">
+    <!-- Top Studio Header -->
+    <header class="sticky top-0 z-30 bg-[#121212]/95 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-spotify-green flex items-center justify-center text-black shadow-lg shadow-spotify-green/20 shrink-0">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">Spotify DM Studio</h1>
+                <p class="text-[11px] text-spotify-subtext hidden sm:block">Auto-saved in browser • Frameless mockup export</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openVaultModal()" class="px-3 py-2 rounded-full text-xs font-semibold bg-[#222222] hover:bg-[#2c2c2c] text-white border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-spotify-green"></i>
+                <span>Vault</span>
+                <span id="vault-count-badge" class="px-1.5 py-0.2 rounded-full bg-white/10 text-[10px] text-neutral-200">0</span>
+            </button>
+            <button onclick="clearChatMessages()" class="px-3 py-2 rounded-full text-xs font-medium bg-[#1e1e1e] hover:bg-[#2a2a2a] text-neutral-300 border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-neutral-400"></i>
+                <span class="hidden sm:inline">Clear Chat</span>
+            </button>
+            <button id="save-mockup-btn" onclick="saveMockupAsImage()" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-spotify-green hover:bg-spotify-bright text-black transition-all flex items-center gap-1.5 shadow-lg shadow-spotify-green/20 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Save Mockup Image</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left Column: Customization Controls -->
+        <section class="lg:col-span-6 w-full bg-[#161616] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col gap-5 shadow-xl">
+            <!-- Navigation Tabs -->
+            <div class="grid grid-cols-4 gap-1 bg-[#101010] p-1.5 rounded-2xl border border-white/[0.06]">
+                <button id="tab-profile" onclick="switchTab('profile')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer">
+                    <i data-lucide="user-round" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Profile</span>
+                </button>
+                <button id="tab-chat" onclick="switchTab('chat')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Chat</span>
+                </button>
+                <button id="tab-music" onclick="switchTab('music')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
+                    <i data-lucide="music" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Song</span>
+                </button>
+                <button id="tab-archive" onclick="switchTab('archive')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
+                    <i data-lucide="folder-heart" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">3-Dots</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: PROFILE & STATUS -->
+            <div id="panel-profile" class="flex flex-col gap-4">
+                <!-- Partner & Your Profile Photos -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Partner Profile Picture & Cropper Trigger -->
+                    <div class="bg-[#1a1a1a] p-3.5 rounded-2xl border border-white/[0.06] flex items-center gap-3">
+                        <div id="settings-avatar-preview" class="w-14 h-14 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0 text-lg font-bold text-neutral-400">
+                            ?
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-white truncate">Partner Photo</p>
+                            <p class="text-[11px] text-spotify-subtext mb-2">Crop & zoom</p>
+                            <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarSelected(event, 'partner')">
+                            <button onclick="document.getElementById('avatar-file-input').click()" class="w-full px-2.5 py-1.5 rounded-xl bg-[#262626] hover:bg-[#323232] text-white text-xs font-medium border border-white/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="crop" class="w-3.5 h-3.5 text-spotify-green"></i>
+                                <span>Upload & Crop</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Your Profile Picture (for Shared Playlist & Reactions) -->
+                    <div class="bg-[#1a1a1a] p-3.5 rounded-2xl border border-white/[0.06] flex items-center gap-3">
+                        <div id="settings-your-avatar-preview" class="w-14 h-14 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0 text-lg font-bold text-spotify-green">
+                            Y
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-white truncate">Your Photo</p>
+                            <p class="text-[11px] text-spotify-subtext mb-2">Blend & reactions</p>
+                            <input type="file" id="your-avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarSelected(event, 'me')">
+                            <button onclick="document.getElementById('your-avatar-file-input').click()" class="w-full px-2.5 py-1.5 rounded-xl bg-[#262626] hover:bg-[#323232] text-white text-xs font-medium border border-white/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="crop" class="w-3.5 h-3.5 text-spotify-green"></i>
+                                <span>Upload & Crop</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partner Name, Your Name & Date Divider -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 mb-1.5">Partner Name</label>
+                        <input id="recipient-name-input" type="text" placeholder="Enter name..." oninput="updateRecipientName(this.value)" class="w-full bg-[#222222] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 mb-1.5">Your Name</label>
+                        <input id="your-name-input" type="text" placeholder="You" oninput="updateYourName(this.value)" class="w-full bg-[#222222] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 mb-1.5">Date Label</label>
+                        <input id="chat-date-input" type="text" placeholder="Today" oninput="updateChatDate(this.value)" class="w-full bg-[#222222] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green transition-colors">
+                    </div>
+                </div>
+
+                <!-- Online / Offline Toggle -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-white">Online Status</p>
+                            <p id="online-status-label" class="text-[11px] text-spotify-green">Online • Active now</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-online-status" checked onchange="toggleOnlineStatus(this.checked)" class="sr-only peer">
+                            <div class="w-11 h-6 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-spotify-green"></div>
+                        </label>
+                    </div>
+                    <div id="offline-subtext-wrap" class="hidden">
+                        <label class="block text-[11px] text-neutral-400 mb-1">Offline Status Text</label>
+                        <input id="offline-subtext-input" type="text" placeholder="Offline" oninput="updateOfflineSubtext(this.value)" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    </div>
+                </div>
+
+                <!-- Listening on Spotify (Editable Song & Artist) -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                            <span class="flex items-end gap-[2px] h-3 w-3.5 justify-center">
+                                <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-1"></span>
+                                <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-2"></span>
+                                <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-3"></span>
+                            </span>
+                            Listening on Spotify
+                        </label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-now-playing" checked onchange="toggleNowPlaying(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
+                        </label>
+                    </div>
+                    <div id="now-playing-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Song Title</label>
+                            <input id="now-playing-song" type="text" placeholder="Song title..." oninput="updateNowPlayingDetails()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Artist Name</label>
+                            <input id="now-playing-artist" type="text" placeholder="Artist name..." oninput="updateNowPlayingDetails()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Playlist / Blend Header -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="list-music" class="w-3.5 h-3.5 text-spotify-green"></i>
+                            Shared Playlist / Blend
+                        </label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-shared-playlist" checked onchange="toggleSharedPlaylist(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
+                        </label>
+                    </div>
+
+                    <div id="playlist-edit-fields" class="flex flex-col gap-2.5 mt-1">
+                        <div class="flex items-center gap-2">
+                            <input id="banner-playlist-link" type="url" placeholder="Paste Spotify playlist link..." class="flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                            <button onclick="loadBannerPlaylistFromLink()" id="banner-fetch-btn" class="bg-[#2c2c2c] hover:bg-[#363636] border border-white/10 text-white font-medium text-xs py-2 px-3 rounded-xl transition-colors shrink-0 cursor-pointer">
+                                Load
+                            </button>
+                        </div>
+                        <input id="playlist-name-input" type="text" placeholder="Shared playlist name..." oninput="updatePlaylistName(this.value)" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        <input id="playlist-note-input" type="text" placeholder="Little note for this playlist (optional)..." oninput="updatePlaylistNote(this.value)" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="file" id="playlist-cover-upload" accept="image/*" class="hidden" onchange="handlePlaylistCoverUpload(event)">
+                            <button onclick="document.getElementById('playlist-cover-upload').click()" class="w-full bg-[#242424] hover:bg-[#2c2c2c] border border-white/10 rounded-xl px-3 py-2 text-xs text-neutral-300 flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-spotify-green shrink-0"></i>
+                                <span class="truncate">Cover Art</span>
+                            </button>
+                            <button onclick="savePlaylistToLibrary()" class="w-full bg-spotify-green/15 hover:bg-spotify-green/25 border border-spotify-green/40 text-spotify-green font-semibold rounded-xl px-3 py-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span class="truncate">Add Stacked Pin</span>
+                            </button>
+                        </div>
+
+                        <div id="pinned-playlists-list" class="flex flex-col gap-1.5 mt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Mockup Layout & Blocked Controls -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-white">Show Bottom Message Bar</p>
+                            <p class="text-[11px] text-spotify-subtext">Include or hide the bottom input bar when saving</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-bottom-bar" checked onchange="toggleBottomBar(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
+                        </label>
+                    </div>
+
+                    <div class="border-t border-white/[0.06] pt-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-red-400">Blocked User</p>
+                            <p class="text-[11px] text-spotify-subtext">Show Spotify blocked notice in the chat</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-blocked-user" onchange="toggleBlockedUser(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-500"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MESSAGES & PHOTO SENDER -->
+            <div id="panel-chat" class="hidden flex flex-col gap-4">
+                <!-- Sender Toggle -->
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1.5">Send Message As</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="sender-me-btn" onclick="setSender('me')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
+                            <span>You (Right • Green)</span>
+                        </button>
+                        <button id="sender-them-btn" onclick="setSender('them')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
+                            <span id="sender-them-label">Partner (Left • Dark)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Message Box -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <label class="text-xs font-semibold text-white">Send Text Message</label>
+                    <textarea id="chat-text-input" rows="3" placeholder="Write a message..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green resize-none"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Time (optional)</label>
+                            <input id="message-time-input" type="text" placeholder="e.g. 9:42 PM" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div id="composer-receipt-wrap">
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Status (Sent by You)</label>
+                            <select id="message-receipt-select" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                                <option value="">None</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Seen">Seen</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="sendTextMessage()" class="w-full py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Send Message</span>
+                    </button>
+                </div>
+
+                <!-- Send Photo Box -->
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                        <i data-lucide="image-plus" class="w-4 h-4 text-spotify-green"></i>
+                        Send Picture
+                    </label>
+                    <input type="file" id="chat-image-input" accept="image/*" class="hidden" onchange="handleChatImageSelected(event)">
+                    <button onclick="document.getElementById('chat-image-input').click()" class="w-full py-3 px-4 rounded-xl bg-[#242424] hover:bg-[#2c2c2c] border border-dashed border-white/20 text-xs text-neutral-200 flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4 text-spotify-green"></i>
+                        <span id="chat-image-filename">Choose photo from device...</span>
+                    </button>
+                    <div id="chat-image-preview-box" class="hidden relative rounded-xl overflow-hidden border border-white/10 bg-[#121212]">
+                        <img id="chat-image-preview-img" src="" alt="Selected preview" class="w-full max-h-44 object-contain">
+                        <button onclick="clearPendingChatImage()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-black cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <input id="chat-image-caption" type="text" placeholder="Optional caption..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    <button onclick="sendImageMessage()" class="w-full py-2.5 rounded-xl bg-[#2a2a2a] hover:bg-[#343434] text-white font-semibold text-xs sm:text-sm border border-white/10 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="image" class="w-4 h-4 text-spotify-green"></i>
+                        <span>Send Picture to Chat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: SPOTIFY SONG / PLAYLIST LINK & CARD -->
+            <div id="panel-music" class="hidden flex flex-col gap-4">
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="link" class="w-4 h-4 text-spotify-green"></i>
+                            Paste Spotify Song or Playlist Link
+                        </label>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-spotify-green/15 text-spotify-green font-medium">Auto-Fetch</span>
+                    </div>
+                    <p class="text-[11px] text-spotify-subtext leading-relaxed">
+                        Paste any <span class="text-neutral-300">open.spotify.com/track/...</span> or <span class="text-neutral-300">open.spotify.com/playlist/...</span> link to automatically load its title and cover art into the chat.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="spotify-link-input" type="url" placeholder="https://open.spotify.com/track/..." class="flex-1 bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        <button onclick="fetchAndSendSpotifyLink()" id="fetch-spotify-btn" class="px-4 py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Fetch & Send</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                        <i data-lucide="disc-3" class="w-4 h-4 text-spotify-green"></i>
+                        Or Create Custom Song / Playlist Card
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Type</label>
+                            <select id="custom-media-type" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                                <option value="track">Single Song</option>
+                                <option value="playlist">Playlist</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Title</label>
+                            <input id="custom-media-title" type="text" placeholder="Song or playlist title..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Artist or Subtitle</label>
+                        <input id="custom-media-subtitle" type="text" placeholder="Artist name or Spotify..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="custom-media-cover-input" accept="image/*" class="hidden" onchange="handleCustomMediaCover(event)">
+                        <button onclick="document.getElementById('custom-media-cover-input').click()" class="px-3 py-2 rounded-xl bg-[#242424] hover:bg-[#2c2c2c] border border-white/10 text-xs text-neutral-200 flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="image" class="w-3.5 h-3.5 text-spotify-green"></i>
+                            <span id="custom-media-cover-label">Cover Image</span>
+                        </button>
+                        <button onclick="sendCustomMediaCard()" class="flex-1 py-2 px-4 rounded-xl bg-[#2c2c2c] hover:bg-[#383838] text-white font-semibold text-xs border border-white/10 transition-colors cursor-pointer">
+                            Send Card to Chat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: 3-DOTS ARCHIVE, PLAYLIST NOTES & ALBUMS CUSTOMIZER -->
+            <div id="panel-archive" class="hidden flex flex-col gap-4">
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-white">Sent Pictures & Sender / Note Attribution</p>
+                            <p class="text-[11px] text-spotify-subtext">See who sent each picture, who wrote the note/text, and save a photo mockup</p>
+                        </div>
+                    </div>
+                    <div id="studio-archive-photos" class="flex flex-col gap-2.5"></div>
+                </div>
+
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <p class="text-xs font-bold text-white">Playlists & Little Messages</p>
+                    <div id="studio-archive-playlists" class="flex flex-col gap-2.5"></div>
+                </div>
+
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <p class="text-xs font-bold text-white">Shared Songs</p>
+                    <div id="studio-archive-songs" class="flex flex-col gap-2"></div>
+                </div>
+
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <p class="text-xs font-bold text-white">Character Albums & Items</p>
+                    <div id="studio-archive-albums" class="flex flex-col gap-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Frameless Spotify DM Mockup Preview -->
+        <section class="lg:col-span-6 w-full flex flex-col items-center">
+            <div class="w-full max-w-[390px] flex items-center justify-between text-[11px] text-neutral-400 mb-2.5 px-1">
+                <span>Tap any bubble to edit, unsend, react, or delete</span>
+                <span class="text-spotify-green font-medium">Auto-Height</span>
+            </div>
+
+            <div id="mockup-capture-target" class="w-full max-w-[390px] bg-[#121212] text-white rounded-3xl overflow-hidden border border-white/[0.08] shadow-2xl flex flex-col">
+                <!-- Spotify DM Header -->
+                <div class="px-4 pt-3.5 pb-3 bg-[#161616] border-b border-white/[0.06] flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-neutral-200 shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                        </div>
+
+                        <div class="relative shrink-0">
+                            <div id="header-avatar" class="w-11 h-11 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center overflow-hidden text-sm font-bold text-neutral-300">
+                                ?
+                            </div>
+                            <span id="header-online-dot" class="w-3 h-3 rounded-full bg-spotify-green border-2 border-[#161616] absolute bottom-0 right-0"></span>
+                        </div>
+
+                        <div class="min-w-0">
+                            <div id="header-recipient-name" class="text-[15px] font-bold text-white leading-[1.25] truncate">
+                                Partner
+                            </div>
+                            <div id="header-status-line" class="text-[11px] leading-[1.35] mt-0.5 flex items-center gap-1.5 min-w-0">
+                                <span id="header-eq-bars" class="flex items-end gap-[2px] h-3 w-3.5 shrink-0 justify-center">
+                                    <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-1"></span>
+                                    <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-2"></span>
+                                    <span class="w-[2.5px] bg-spotify-green rounded-full eq-bar-3"></span>
+                                </span>
+                                <span id="header-status-text" class="text-neutral-400 truncate">Active now</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="header-menu-btn" onclick="openChatMenuModal()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-neutral-300 shrink-0 cursor-pointer" title="Chat Media, Playlists & Albums">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="5" cy="12" r="1.8"/>
+                            <circle cx="12" cy="12" r="1.8"/>
+                            <circle cx="19" cy="12" r="1.8"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Stacked Shared Playlists / Blend Banner -->
+                <div id="shared-playlist-banner" class="px-4 py-2.5 bg-[#181818] border-b border-white/[0.06] flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div id="playlist-banner-cover" class="w-10 h-10 rounded-md bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0 text-spotify-green font-bold text-xs">
+                                ♪
+                            </div>
+                            <div class="flex flex-col min-w-0 flex-1">
+                                <span class="text-[10px] font-bold tracking-wider uppercase text-spotify-green leading-[1.2]">SHARED PLAYLIST</span>
+                                <span id="playlist-banner-title" class="text-xs font-semibold text-white leading-[1.35] mt-0.5 truncate">Shared Playlist</span>
+                                <span id="playlist-banner-note" class="hidden text-[11px] text-neutral-400 leading-[1.3] mt-0.5 chat-text-wrap"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center -space-x-2 shrink-0">
+                            <div id="blend-avatar-them" class="w-6 h-6 rounded-full bg-[#2c2c2c] border border-[#181818] flex items-center justify-center overflow-hidden text-[10px] font-bold text-neutral-200">
+                                ?
+                            </div>
+                            <div id="blend-avatar-me" class="w-6 h-6 rounded-full bg-spotify-green border border-[#181818] flex items-center justify-center overflow-hidden text-[10px] font-bold text-black">
+                                Y
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="stacked-playlists-container" class="flex flex-col gap-1.5 pt-1 border-t border-white/[0.05]"></div>
+                </div>
+
+                <!-- Dynamic Chat Thread -->
+                <div id="chat-messages-container" class="px-4 py-4 flex flex-col gap-3 bg-[#121212]">
+                    <div id="chat-date-divider" class="text-center text-[11px] font-medium text-neutral-500 my-1">
+                        Today
+                    </div>
+                    <div id="messages-list" class="flex flex-col gap-3"></div>
+                </div>
+
+                <!-- Bottom Input Bar or Blocked Notice -->
+                <div id="bottom-bar-container" class="px-3.5 py-3 bg-[#161616] border-t border-white/[0.06]">
+                    <div id="normal-input-bar" class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-[#242424] flex items-center justify-center text-neutral-300 shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                                <circle cx="9" cy="9" r="2"/>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 bg-[#222222] border border-white/[0.06] rounded-full px-3.5 py-2 text-xs text-neutral-500">
+                            Message...
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-spotify-green flex items-center justify-center text-black shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m5 12 7-7 7 7"/>
+                                <path d="M12 19V5"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div id="blocked-notice-bar" class="hidden text-center py-1">
+                        <p id="blocked-notice-text" class="text-[11px] text-neutral-400 leading-snug">
+                            You blocked this user. You can't send or receive messages unless you unblock them.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Avatar Cropper Modal -->
+    <div id="cropper-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-sm w-full p-5 flex flex-col gap-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Adjust & Crop Photo</h3>
+                <button onclick="closeCropperModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex justify-center">
+                <div id="crop-stage" class="relative w-56 h-56 rounded-full overflow-hidden bg-[#101010] border-2 border-spotify-green cursor-grab active:cursor-grabbing flex items-center justify-center">
+                    <img id="crop-image-el" src="" alt="Crop source" class="max-w-none origin-center pointer-events-none select-none">
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between text-xs text-neutral-400">
+                    <span>Zoom</span>
+                    <span id="crop-zoom-val">100%</span>
+                </div>
+                <input id="crop-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-[#1DB954] cursor-pointer">
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button onclick="rotateCropImage(-90)" class="flex-1 py-2 rounded-xl bg-[#252525] hover:bg-[#303030] text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">Rotate Left</button>
+                    <button onclick="rotateCropImage(90)" class="flex-1 py-2 rounded-xl bg-[#252525] hover:bg-[#303030] text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">Rotate Right</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="closeCropperModal()" class="py-2.5 rounded-xl bg-[#242424] hover:bg-[#2e2e2e] text-xs font-semibold text-neutral-300 cursor-pointer">Cancel</button>
+                <button onclick="applyCroppedAvatar()" class="py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-xs font-semibold text-black cursor-pointer">Apply Photo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Edit / Unsend / Delete Modal -->
+    <div id="message-action-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-sm w-full p-5 flex flex-col gap-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Message Options</h3>
+                <button onclick="closeMessageModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="modal-edit-text-group" class="flex flex-col gap-2">
+                <label class="text-xs font-medium text-neutral-400">Edit Message Text</label>
+                <textarea id="modal-edit-textarea" rows="3" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-spotify-green resize-none"></textarea>
+                <label class="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none mt-1">
+                    <input type="checkbox" id="modal-edited-checkbox" checked class="accent-[#1DB954] rounded">
+                    <span>Show "Edited" label below message</span>
+                </label>
+                <button onclick="saveEditedMessage()" class="w-full py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs mt-1 cursor-pointer">Save Text Changes</button>
+            </div>
+
+            <div id="modal-photo-reaction-group" class="hidden bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-white">Message Reactions (Different per Person)</label>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="modal-reaction-enabled" onchange="toggleModalReactionControls(this.checked)" class="sr-only peer">
+                        <div class="w-9 h-5 bg-[#2e2e2e] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
+                    </label>
+                </div>
+
+                <div id="modal-reaction-options" class="hidden flex flex-col gap-2.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Partner Emoji (blank = none)</label>
+                            <input id="modal-reaction-them-emoji" type="text" placeholder="e.g. ❤️" maxlength="8" class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-neutral-400 mb-1">Your Emoji (blank = none)</label>
+                            <input id="modal-reaction-me-emoji" type="text" placeholder="e.g. 😂" maxlength="8" class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] text-neutral-400 mr-1">Quick set:</span>
+                        <button type="button" onclick="applyQuickPairReaction('❤️', '')" class="px-2 py-0.5 rounded bg-[#2a2a2a] hover:bg-[#343434] text-[11px] cursor-pointer">Partner ❤️</button>
+                        <button type="button" onclick="applyQuickPairReaction('', '😂')" class="px-2 py-0.5 rounded bg-[#2a2a2a] hover:bg-[#343434] text-[11px] cursor-pointer">You 😂</button>
+                        <button type="button" onclick="applyQuickPairReaction('🔥', '😭')" class="px-2 py-0.5 rounded bg-[#2a2a2a] hover:bg-[#343434] text-[11px] cursor-pointer">Partner 🔥 + You 😭</button>
+                        <button type="button" onclick="applyQuickPairReaction('❤️', '🔥')" class="px-2 py-0.5 rounded bg-[#2a2a2a] hover:bg-[#343434] text-[11px] cursor-pointer">Partner ❤️ + You 🔥</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[10px] font-medium text-neutral-400 mb-1">Time</label>
+                    <input id="modal-edit-time" type="text" placeholder="e.g. 8:15 PM" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                </div>
+                <div id="modal-receipt-group">
+                    <label class="block text-[10px] font-medium text-neutral-400 mb-1">Receipt</label>
+                    <select id="modal-edit-receipt" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                        <option value="">None</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Seen">Seen</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="saveMessageMetaOnly()" class="w-full py-2 rounded-xl bg-[#272727] hover:bg-[#323232] text-white font-semibold text-xs border border-white/10 cursor-pointer">Save Time / Reaction / Status</button>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-white/[0.06]">
+                <button onclick="toggleUnsendMessage()" class="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold text-xs border border-amber-500/30 cursor-pointer">
+                    <span id="modal-unsend-label">Unsend Message</span>
+                </button>
+                <button onclick="deleteModalMessage()" class="py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 font-semibold text-xs border border-red-500/30 cursor-pointer">
+                    Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Character Vault Modal -->
+    <div id="character-vault-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-md w-full p-5 flex flex-col gap-4 shadow-2xl max-h-[85vh]">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="users" class="w-4 h-4 text-spotify-green"></i>
+                        Character Vault
+                    </h3>
+                    <p class="text-[11px] text-neutral-400">Save characters & switch chats anytime</p>
+                </div>
+                <button onclick="closeVaultModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="saveCurrentToVault()" class="py-2.5 px-3 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                    <span>Save Current</span>
+                </button>
+                <button onclick="createBlankCharacter()" class="py-2.5 px-3 rounded-xl bg-[#262626] hover:bg-[#323232] text-white font-semibold text-xs border border-white/10 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5 text-spotify-green"></i>
+                    <span>New Character</span>
+                </button>
+            </div>
+
+            <div id="vault-characters-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- 3-Dots Chat Media, Saved Playlists & Albums Modal -->
+    <div id="chat-menu-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-lg w-full p-5 flex flex-col gap-4 shadow-2xl max-h-[88vh]">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-white" id="chat-menu-title">Chat Archive & Albums</h3>
+                    <p class="text-[11px] text-neutral-400">Pictures, playlists with notes, songs & albums</p>
+                </div>
+                <button onclick="closeChatMenuModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 bg-[#111111] p-1 rounded-2xl border border-white/[0.06]">
+                <button id="menu-tab-photos" onclick="switchChatMenuTab('photos')" class="py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-spotify-green text-black cursor-pointer">Photos</button>
+                <button id="menu-tab-playlists" onclick="switchChatMenuTab('playlists')" class="py-2 px-1.5 rounded-xl text-[11px] font-semibold text-neutral-400 hover:text-white cursor-pointer">Playlists</button>
+                <button id="menu-tab-songs" onclick="switchChatMenuTab('songs')" class="py-2 px-1.5 rounded-xl text-[11px] font-semibold text-neutral-400 hover:text-white cursor-pointer">Songs</button>
+                <button id="menu-tab-albums" onclick="switchChatMenuTab('albums')" class="py-2 px-1.5 rounded-xl text-[11px] font-semibold text-neutral-400 hover:text-white cursor-pointer">Albums</button>
+            </div>
+
+            <div id="chat-menu-content" class="flex-1 overflow-y-auto flex flex-col gap-3 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#222222] text-white text-xs font-medium px-4 py-2.5 rounded-full border border-white/15 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
+        Saved
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'spotify_dm_studio_state_v1';
+        const VAULT_STORAGE_KEY = 'spotify_dm_studio_vault_v1';
+
+        const defaultState = {
+            recipientName: '',
+            yourName: 'You',
+            avatarDataUrl: '',
+            yourAvatarDataUrl: '',
+            isOnline: true,
+            offlineSubtext: 'Offline',
+            isBlocked: false,
+            showBottomBar: true,
+            nowPlayingEnabled: true,
+            nowPlayingSong: '',
+            nowPlayingArtist: '',
+            sharedPlaylistEnabled: true,
+            playlistName: '',
+            playlistNote: '',
+            playlistCoverUrl: '',
+            savedPlaylists: [],
+            stackedPlaylistIds: [],
+            activePlaylistId: null,
+            characterAlbums: [],
+            chatDate: 'Today',
+            currentSender: 'me',
+            pendingTrackCoverUrl: '',
+            messages: []
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+        let characterVault = [];
+        let pendingChatImageDataUrl = '';
+        let activeModalMessageId = null;
+        let cropTargetRole = 'partner';
+        let activeMenuTab = 'photos';
+        let pendingAlbumItemImage = '';
+        let cropState = {
+            imgSrc: '',
+            scale: 1,
+            rotation: 0,
+            posX: 0,
+            posY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Storage quota warning:', e);
+            }
+        }
+
+        function persistVault() {
+            try {
+                localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(characterVault));
+                updateVaultBadge();
+            } catch (e) {
+                console.warn('Vault storage quota warning:', e);
+            }
+        }
+
+        function updateVaultBadge() {
+            const badge = document.getElementById('vault-count-badge');
+            if (badge) badge.textContent = String(characterVault.length);
+        }
+
+        function cloneCharacterSnapshot(srcState) {
+            return JSON.parse(JSON.stringify({
+                recipientName: srcState.recipientName || '',
+                yourName: srcState.yourName || 'You',
+                avatarDataUrl: srcState.avatarDataUrl || '',
+                yourAvatarDataUrl: srcState.yourAvatarDataUrl || '',
+                isOnline: srcState.isOnline !== false,
+                offlineSubtext: srcState.offlineSubtext || 'Offline',
+                isBlocked: !!srcState.isBlocked,
+                showBottomBar: srcState.showBottomBar !== false,
+                nowPlayingEnabled: srcState.nowPlayingEnabled !== false,
+                nowPlayingSong: srcState.nowPlayingSong || '',
+                nowPlayingArtist: srcState.nowPlayingArtist || '',
+                sharedPlaylistEnabled: srcState.sharedPlaylistEnabled !== false,
+                playlistName: srcState.playlistName || '',
+                playlistNote: srcState.playlistNote || '',
+                playlistCoverUrl: srcState.playlistCoverUrl || '',
+                savedPlaylists: Array.isArray(srcState.savedPlaylists) ? srcState.savedPlaylists : [],
+                stackedPlaylistIds: Array.isArray(srcState.stackedPlaylistIds) ? srcState.stackedPlaylistIds : [],
+                activePlaylistId: srcState.activePlaylistId || null,
+                characterAlbums: Array.isArray(srcState.characterAlbums) ? srcState.characterAlbums : [],
+                chatDate: srcState.chatDate !== undefined ? srcState.chatDate : 'Today',
+                currentSender: srcState.currentSender || 'me',
+                pendingTrackCoverUrl: '',
+                messages: Array.isArray(srcState.messages) ? srcState.messages : []
+            }));
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+                }
+            } catch (e) {
+                console.warn('Failed to load state:', e);
+            }
+
+            try {
+                const vaultRaw = localStorage.getItem(VAULT_STORAGE_KEY);
+                if (vaultRaw) {
+                    const parsedVault = JSON.parse(vaultRaw);
+                    if (Array.isArray(parsedVault)) {
+                        characterVault = parsedVault;
+                    }
+                }
+            } catch (e) {
+                console.warn('Failed to load vault:', e);
+            }
+
+            updateVaultBadge();
+            syncInputsFromState();
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('recipient-name-input').value = state.recipientName || '';
+            document.getElementById('your-name-input').value = state.yourName || 'You';
+            document.getElementById('chat-date-input').value = state.chatDate !== undefined ? state.chatDate : 'Today';
+            document.getElementById('toggle-online-status').checked = state.isOnline !== false;
+            document.getElementById('offline-subtext-input').value = state.offlineSubtext || 'Offline';
+            document.getElementById('offline-subtext-wrap').classList.toggle('hidden', state.isOnline !== false);
+
+            document.getElementById('toggle-now-playing').checked = state.nowPlayingEnabled !== false;
+            document.getElementById('now-playing-song').value = state.nowPlayingSong || '';
+            document.getElementById('now-playing-artist').value = state.nowPlayingArtist || '';
+            document.getElementById('now-playing-fields').classList.toggle('opacity-40', state.nowPlayingEnabled === false);
+            document.getElementById('now-playing-fields').classList.toggle('pointer-events-none', state.nowPlayingEnabled === false);
+
+            document.getElementById('toggle-shared-playlist').checked = state.sharedPlaylistEnabled !== false;
+            document.getElementById('playlist-name-input').value = state.playlistName || '';
+            document.getElementById('playlist-note-input').value = state.playlistNote || '';
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', state.sharedPlaylistEnabled === false);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', state.sharedPlaylistEnabled === false);
+
+            document.getElementById('toggle-bottom-bar').checked = state.showBottomBar !== false;
+            document.getElementById('toggle-blocked-user').checked = !!state.isBlocked;
+
+            setSender(state.currentSender || 'me', false);
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['profile', 'chat', 'music', 'archive'];
+            tabs.forEach((t) => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                const active = t === tabName;
+                panel.classList.toggle('hidden', !active);
+                if (active) {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer';
+                } else {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+            if (tabName === 'archive') {
+                renderStudioArchiveTab();
+            }
+            lucide.createIcons();
+        }
+
+        function openVaultModal() {
+            renderVaultList();
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeVaultModal() {
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCurrentToVault() {
+            const label = (state.recipientName || '').trim() || `Character ${characterVault.length + 1}`;
+            const snapshot = cloneCharacterSnapshot(state);
+            const existingIdx = characterVault.findIndex(item => item.label.toLowerCase() === label.toLowerCase());
+
+            const entry = {
+                id: existingIdx >= 0 ? characterVault[existingIdx].id : ('char-' + Date.now()),
+                label,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                data: snapshot
+            };
+
+            if (existingIdx >= 0) {
+                characterVault[existingIdx] = entry;
+            } else {
+                characterVault.unshift(entry);
+            }
+
+            persistVault();
+            renderVaultList();
+            showToast(`Saved "${label}" to Vault`);
+        }
+
+        function loadCharacterFromVault(charId) {
+            const found = characterVault.find(item => item.id === charId);
+            if (!found || !found.data) return;
+
+            state = { ...JSON.parse(JSON.stringify(defaultState)), ...cloneCharacterSnapshot(found.data) };
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            showToast(`Switched to "${found.label}"`);
+        }
+
+        function createBlankCharacter() {
+            state = JSON.parse(JSON.stringify(defaultState));
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            switchTab('profile');
+            showToast('Started a fresh character');
+        }
+
+        function deleteCharacterFromVault(charId, event) {
+            if (event) event.stopPropagation();
+            characterVault = characterVault.filter(item => item.id !== charId);
+            persistVault();
+            renderVaultList();
+            showToast('Removed from Vault');
+        }
+
+        function renderVaultList() {
+            const container = document.getElementById('vault-characters-list');
+            container.innerHTML = '';
+
+            if (!characterVault.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-[#141414] border border-white/[0.06] text-xs text-neutral-400">
+                        No saved characters yet. Tap <span class="text-white font-semibold">Save Current</span> to store this character & chat in your vault.
+                    </div>
+                `;
+                return;
+            }
+
+            characterVault.forEach((entry) => {
+                const d = entry.data || {};
+                const initial = (d.recipientName || entry.label || '?').charAt(0).toUpperCase();
+                const msgCount = Array.isArray(d.messages) ? d.messages.length : 0;
+
+                const row = document.createElement('div');
+                row.onclick = () => loadCharacterFromVault(entry.id);
+                row.className = 'p-3 rounded-2xl bg-[#222222] hover:bg-[#2a2a2a] border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer transition-colors';
+
+                const avatarHtml = d.avatarDataUrl
+                    ? `<img src="${d.avatarDataUrl}" class="w-11 h-11 rounded-full object-cover">`
+                    : `<span class="text-sm font-bold text-neutral-200">${escapeHtml(initial)}</span>`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-full bg-[#303030] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${escapeHtml(entry.label)}</p>
+                            <p class="text-[11px] text-neutral-400 truncate">${msgCount} ${msgCount === 1 ? 'message' : 'messages'}${d.nowPlayingSong ? ' • ' + escapeHtml(d.nowPlayingSong) : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2.5 py-1 rounded-lg bg-spotify-green/15 text-spotify-green text-[11px] font-semibold">Load</span>
+                        <button type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/5 cursor-pointer" title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('button').onclick = (e) => deleteCharacterFromVault(entry.id, e);
+                container.appendChild(row);
+            });
+        }
+
+        function updateRecipientName(val) {
+            state.recipientName = val;
+            persistState();
+            renderIdentity();
+            renderMessages();
+        }
+
+        function updateYourName(val) {
+            state.yourName = val;
+            persistState();
+            renderIdentity();
+            renderMessages();
+        }
+
+        function updateChatDate(val) {
+            state.chatDate = val;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleOnlineStatus(isOnline) {
+            state.isOnline = isOnline;
+            document.getElementById('offline-subtext-wrap').classList.toggle('hidden', isOnline);
+            persistState();
+            renderIdentity();
+        }
+
+        function updateOfflineSubtext(val) {
+            state.offlineSubtext = val;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleNowPlaying(enabled) {
+            state.nowPlayingEnabled = enabled;
+            document.getElementById('now-playing-fields').classList.toggle('opacity-40', !enabled);
+            document.getElementById('now-playing-fields').classList.toggle('pointer-events-none', !enabled);
+            persistState();
+            renderIdentity();
+        }
+
+        function updateNowPlayingDetails() {
+            state.nowPlayingSong = document.getElementById('now-playing-song').value;
+            state.nowPlayingArtist = document.getElementById('now-playing-artist').value;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleSharedPlaylist(enabled) {
+            state.sharedPlaylistEnabled = enabled;
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', !enabled);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', !enabled);
+            persistState();
+            renderIdentity();
+        }
+
+        function updatePlaylistName(val) {
+            state.playlistName = val;
+            if (state.activePlaylistId && Array.isArray(state.savedPlaylists)) {
+                const found = state.savedPlaylists.find(p => p.id === state.activePlaylistId);
+                if (found) found.name = val;
+            }
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+        }
+
+        function updatePlaylistNote(val) {
+            state.playlistNote = val;
+            if (state.activePlaylistId && Array.isArray(state.savedPlaylists)) {
+                const found = state.savedPlaylists.find(p => p.id === state.activePlaylistId);
+                if (found) found.note = val;
+            }
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+        }
+
+        function handlePlaylistCoverUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const bakedCover = await normalizeImageToDataUrl(e.target.result, 300);
+                state.playlistCoverUrl = bakedCover;
+                if (state.activePlaylistId && Array.isArray(state.savedPlaylists)) {
+                    const found = state.savedPlaylists.find(p => p.id === state.activePlaylistId);
+                    if (found) found.coverUrl = bakedCover;
+                }
+                persistState();
+                renderIdentity();
+                renderSavedPlaylistsList();
+                showToast('Playlist cover updated');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function addOrPinPlaylistEntry(name, coverUrl, makeActive = true, note = '') {
+            if (!Array.isArray(state.savedPlaylists)) {
+                state.savedPlaylists = [];
+            }
+            if (!Array.isArray(state.stackedPlaylistIds)) {
+                state.stackedPlaylistIds = [];
+            }
+            const cleanTitle = (name || '').trim() || 'Shared Playlist';
+            const cleanNote = (note || state.playlistNote || '').trim();
+            const newItem = {
+                id: 'pl-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                name: cleanTitle,
+                note: cleanNote,
+                coverUrl: coverUrl || ''
+            };
+            state.savedPlaylists.unshift(newItem);
+            if (!state.stackedPlaylistIds.includes(newItem.id)) {
+                state.stackedPlaylistIds.push(newItem.id);
+            }
+            if (makeActive) {
+                state.activePlaylistId = newItem.id;
+                state.playlistName = newItem.name;
+                state.playlistNote = newItem.note;
+                state.playlistCoverUrl = newItem.coverUrl;
+                document.getElementById('playlist-name-input').value = newItem.name;
+                document.getElementById('playlist-note-input').value = newItem.note;
+            }
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+        }
+
+        function savePlaylistToLibrary() {
+            const nameInput = document.getElementById('playlist-name-input');
+            const noteInput = document.getElementById('playlist-note-input');
+            const currentTitle = (nameInput.value || state.playlistName || '').trim();
+            const currentNote = (noteInput.value || state.playlistNote || '').trim();
+            if (!currentTitle && !state.playlistCoverUrl) {
+                showToast('Enter a playlist name or load a link first');
+                return;
+            }
+
+            if (!Array.isArray(state.savedPlaylists)) {
+                state.savedPlaylists = [];
+            }
+            if (!Array.isArray(state.stackedPlaylistIds)) {
+                state.stackedPlaylistIds = [];
+            }
+
+            const entry = {
+                id: 'pl-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                name: currentTitle || 'Shared Playlist',
+                note: currentNote,
+                coverUrl: state.playlistCoverUrl || ''
+            };
+            state.savedPlaylists.unshift(entry);
+            state.stackedPlaylistIds.push(entry.id);
+            state.activePlaylistId = entry.id;
+
+            state.playlistName = entry.name;
+            state.playlistNote = entry.note;
+            state.sharedPlaylistEnabled = true;
+            document.getElementById('toggle-shared-playlist').checked = true;
+            document.getElementById('playlist-edit-fields').classList.remove('opacity-40', 'pointer-events-none');
+
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            showToast('Added to stacked pinned playlists');
+        }
+
+        function toggleStackedPlaylist(playlistId) {
+            if (!Array.isArray(state.stackedPlaylistIds)) {
+                state.stackedPlaylistIds = [];
+            }
+            const target = (state.savedPlaylists || []).find(p => p.id === playlistId);
+            if (!target) return;
+
+            const idx = state.stackedPlaylistIds.indexOf(playlistId);
+            if (idx >= 0) {
+                state.stackedPlaylistIds.splice(idx, 1);
+                showToast(`Unpinned "${target.name}"`);
+            } else {
+                state.stackedPlaylistIds.push(playlistId);
+                state.activePlaylistId = target.id;
+                state.playlistName = target.name;
+                state.playlistNote = target.note || '';
+                state.playlistCoverUrl = target.coverUrl || '';
+                document.getElementById('playlist-name-input').value = target.name;
+                document.getElementById('playlist-note-input').value = target.note || '';
+                showToast(`Stacked "${target.name}"`);
+            }
+
+            state.sharedPlaylistEnabled = true;
+            document.getElementById('toggle-shared-playlist').checked = true;
+            document.getElementById('playlist-edit-fields').classList.remove('opacity-40', 'pointer-events-none');
+
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+        }
+
+        function updatePlaylistNoteInLibrary(playlistId, newNote) {
+            const found = (state.savedPlaylists || []).find(p => p.id === playlistId);
+            if (!found) return;
+            found.note = newNote;
+            if (state.activePlaylistId === playlistId) {
+                state.playlistNote = newNote;
+                document.getElementById('playlist-note-input').value = newNote;
+            }
+            persistState();
+            renderIdentity();
+        }
+
+        function removePlaylistFromList(playlistId, event) {
+            if (event) event.stopPropagation();
+            if (!Array.isArray(state.savedPlaylists)) return;
+
+            state.savedPlaylists = state.savedPlaylists.filter(p => p.id !== playlistId);
+            state.stackedPlaylistIds = (state.stackedPlaylistIds || []).filter(id => id !== playlistId);
+            if (state.activePlaylistId === playlistId) {
+                const next = state.savedPlaylists[0] || null;
+                if (next) {
+                    state.activePlaylistId = next.id;
+                    state.playlistName = next.name;
+                    state.playlistNote = next.note || '';
+                    state.playlistCoverUrl = next.coverUrl || '';
+                    document.getElementById('playlist-name-input').value = next.name;
+                    document.getElementById('playlist-note-input').value = next.note || '';
+                } else {
+                    state.activePlaylistId = null;
+                }
+            }
+
+            persistState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            showToast('Removed playlist');
+        }
+
+        function renderSavedPlaylistsList() {
+            const container = document.getElementById('pinned-playlists-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const list = Array.isArray(state.savedPlaylists) ? state.savedPlaylists : [];
+            const stacked = Array.isArray(state.stackedPlaylistIds) ? state.stackedPlaylistIds : [];
+            if (!list.length) return;
+
+            list.forEach((pl) => {
+                const isStacked = stacked.includes(pl.id);
+                const item = document.createElement('div');
+                item.onclick = () => toggleStackedPlaylist(pl.id);
+                item.className = `px-2.5 py-2 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                    isStacked
+                        ? 'bg-[#212b24] border-spotify-green/60 text-white'
+                        : 'bg-[#222222] hover:bg-[#292929] border-white/[0.06] text-neutral-300'
+                }`;
+
+                const thumbHtml = pl.coverUrl
+                    ? `<img src="${pl.coverUrl}" class="w-7 h-7 rounded object-cover shrink-0">`
+                    : `<div class="w-7 h-7 rounded bg-[#303030] flex items-center justify-center text-[10px] font-bold text-spotify-green shrink-0">♪</div>`;
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        ${thumbHtml}
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium truncate">${escapeHtml(pl.name)}</p>
+                            ${pl.note ? `<p class="text-[10px] text-neutral-400 truncate">"${escapeHtml(pl.note)}"</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                            isStacked ? 'bg-spotify-green text-black' : 'bg-white/10 text-neutral-300'
+                        }">${isStacked ? 'Stacked' : 'Stack'}</span>
+                        <button type="button" class="p-1 text-neutral-500 hover:text-red-400 cursor-pointer" title="Remove">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+                `;
+
+                item.querySelector('button').onclick = (e) => removePlaylistFromList(pl.id, e);
+                container.appendChild(item);
+            });
+        }
+
+        function toggleBottomBar(show) {
+            state.showBottomBar = show;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleBlockedUser(blocked) {
+            state.isBlocked = blocked;
+            persistState();
+            renderIdentity();
+        }
+
+        function renderIdentity() {
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+            const partnerInitial = partnerDisplay.charAt(0).toUpperCase();
+            const yourInitial = yourDisplay.charAt(0).toUpperCase();
+
+            document.getElementById('header-recipient-name').textContent = partnerDisplay;
+            document.getElementById('sender-them-label').textContent = `${partnerDisplay} (Left • Dark)`;
+
+            const settingsAv = document.getElementById('settings-avatar-preview');
+            const headerAv = document.getElementById('header-avatar');
+            const blendThemAv = document.getElementById('blend-avatar-them');
+            if (state.avatarDataUrl) {
+                settingsAv.innerHTML = `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover">`;
+                headerAv.innerHTML = `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover">`;
+                blendThemAv.innerHTML = `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover">`;
+            } else {
+                settingsAv.textContent = partnerInitial;
+                headerAv.textContent = partnerInitial;
+                blendThemAv.textContent = partnerInitial;
+            }
+
+            const settingsYourAv = document.getElementById('settings-your-avatar-preview');
+            const blendMeAv = document.getElementById('blend-avatar-me');
+            if (state.yourAvatarDataUrl) {
+                settingsYourAv.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+                blendMeAv.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+            } else {
+                settingsYourAv.textContent = yourInitial;
+                blendMeAv.textContent = yourInitial;
+            }
+
+            const onlineDot = document.getElementById('header-online-dot');
+            const onlineLabel = document.getElementById('online-status-label');
+            if (state.isOnline) {
+                onlineDot.classList.remove('hidden');
+                onlineLabel.textContent = 'Online • Active now';
+                onlineLabel.className = 'text-[11px] text-spotify-green';
+            } else {
+                onlineDot.classList.add('hidden');
+                const offText = (state.offlineSubtext || '').trim() || 'Offline';
+                onlineLabel.textContent = offText;
+                onlineLabel.className = 'text-[11px] text-neutral-400';
+            }
+
+            const statusText = document.getElementById('header-status-text');
+            const eqBars = document.getElementById('header-eq-bars');
+            const hasSong = !!(state.nowPlayingSong && state.nowPlayingSong.trim());
+            const hasArtist = !!(state.nowPlayingArtist && state.nowPlayingArtist.trim());
+
+            if (state.isBlocked) {
+                eqBars.classList.add('hidden');
+                statusText.textContent = 'Blocked';
+                statusText.className = 'text-red-400 font-medium truncate';
+            } else if (state.nowPlayingEnabled && (hasSong || hasArtist)) {
+                eqBars.classList.remove('hidden');
+                statusText.className = 'text-spotify-green font-medium truncate';
+                if (hasSong && hasArtist) {
+                    statusText.textContent = `${state.nowPlayingSong.trim()} • ${state.nowPlayingArtist.trim()}`;
+                } else {
+                    statusText.textContent = (state.nowPlayingSong || state.nowPlayingArtist).trim();
+                }
+            } else if (state.nowPlayingEnabled) {
+                eqBars.classList.remove('hidden');
+                statusText.className = 'text-spotify-green font-medium truncate';
+                statusText.textContent = 'Listening on Spotify';
+            } else {
+                eqBars.classList.add('hidden');
+                if (state.isOnline) {
+                    statusText.textContent = 'Active now';
+                    statusText.className = 'text-neutral-400 truncate';
+                } else {
+                    statusText.textContent = (state.offlineSubtext || '').trim() || 'Offline';
+                    statusText.className = 'text-neutral-500 truncate';
+                }
+            }
+
+            const playlistBanner = document.getElementById('shared-playlist-banner');
+            const playlistTitle = document.getElementById('playlist-banner-title');
+            const playlistNoteEl = document.getElementById('playlist-banner-note');
+            const playlistCover = document.getElementById('playlist-banner-cover');
+            const stackedContainer = document.getElementById('stacked-playlists-container');
+
+            playlistBanner.classList.toggle('hidden', !state.sharedPlaylistEnabled);
+            playlistTitle.textContent = (state.playlistName || '').trim() || 'Shared Playlist';
+
+            const mainNote = (state.playlistNote || '').trim();
+            playlistNoteEl.classList.toggle('hidden', !mainNote);
+            playlistNoteEl.textContent = mainNote ? `"${mainNote}"` : '';
+
+            if (state.playlistCoverUrl) {
+                playlistCover.innerHTML = `<img src="${state.playlistCoverUrl}" class="w-full h-full object-cover">`;
+            } else {
+                playlistCover.innerHTML = '♪';
+            }
+
+            stackedContainer.innerHTML = '';
+            const stackedIds = Array.isArray(state.stackedPlaylistIds) ? state.stackedPlaylistIds : [];
+            const extraStacked = stackedIds
+                .map(id => (state.savedPlaylists || []).find(p => p.id === id))
+                .filter(p => p && p.name !== (state.playlistName || '').trim());
+
+            if (!extraStacked.length) {
+                stackedContainer.classList.add('hidden');
+            } else {
+                stackedContainer.classList.remove('hidden');
+                extraStacked.forEach((sp) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2.5 py-1 px-2 rounded-lg bg-[#1f1f1f]/90 border border-white/[0.05]';
+                    const spThumb = sp.coverUrl
+                        ? `<img src="${sp.coverUrl}" class="w-7 h-7 rounded object-cover shrink-0">`
+                        : `<div class="w-7 h-7 rounded bg-[#2c2c2c] flex items-center justify-center text-[10px] font-bold text-spotify-green shrink-0">♪</div>`;
+                    row.innerHTML = `
+                        ${spThumb}
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-white truncate">${escapeHtml(sp.name)}</p>
+                            ${sp.note ? `<p class="text-[10px] text-neutral-400 chat-text-wrap">"${escapeHtml(sp.note)}"</p>` : ''}
+                        </div>
+                    `;
+                    stackedContainer.appendChild(row);
+                });
+            }
+
+            const dateDiv = document.getElementById('chat-date-divider');
+            const dateVal = (state.chatDate || '').trim();
+            dateDiv.classList.toggle('hidden', !dateVal);
+            dateDiv.textContent = dateVal;
+
+            const bottomContainer = document.getElementById('bottom-bar-container');
+            const normalBar = document.getElementById('normal-input-bar');
+            const blockedBar = document.getElementById('blocked-notice-bar');
+            const blockedText = document.getElementById('blocked-notice-text');
+
+            if (state.isBlocked) {
+                bottomContainer.classList.remove('hidden');
+                normalBar.classList.add('hidden');
+                blockedBar.classList.remove('hidden');
+                blockedText.textContent = `You blocked ${partnerDisplay}. You can't send or receive messages unless you unblock them.`;
+            } else if (state.showBottomBar) {
+                bottomContainer.classList.remove('hidden');
+                normalBar.classList.remove('hidden');
+                blockedBar.classList.add('hidden');
+            } else {
+                bottomContainer.classList.add('hidden');
+            }
+        }
+
+        function handleAvatarSelected(event, role = 'partner') {
+            const file = event.target.files[0];
+            if (!file) return;
+            cropTargetRole = role;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                openCropperWithImage(e.target.result);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function openCropperWithImage(dataUrl) {
+            cropState = {
+                imgSrc: dataUrl,
+                scale: 1,
+                rotation: 0,
+                posX: 0,
+                posY: 0,
+                dragging: false,
+                startX: 0,
+                startY: 0
+            };
+
+            const img = document.getElementById('crop-image-el');
+            img.src = dataUrl;
+            document.getElementById('crop-zoom-slider').value = 1;
+            document.getElementById('crop-zoom-val').textContent = '100%';
+            applyCropTransform();
+
+            const modal = document.getElementById('cropper-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCropperModal() {
+            const modal = document.getElementById('cropper-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateCropZoom(val) {
+            cropState.scale = parseFloat(val) || 1;
+            document.getElementById('crop-zoom-val').textContent = `${Math.round(cropState.scale * 100)}%`;
+            applyCropTransform();
+        }
+
+        function rotateCropImage(deg) {
+            cropState.rotation = (cropState.rotation + deg) % 360;
+            applyCropTransform();
+        }
+
+        function applyCropTransform() {
+            const img = document.getElementById('crop-image-el');
+            img.style.transform = `translate(${cropState.posX}px, ${cropState.posY}px) rotate(${cropState.rotation}deg) scale(${cropState.scale})`;
+        }
+
+        (function setupCropDragging() {
+            const stage = document.getElementById('crop-stage');
+            stage.addEventListener('pointerdown', (e) => {
+                cropState.dragging = true;
+                cropState.startX = e.clientX - cropState.posX;
+                cropState.startY = e.clientY - cropState.posY;
+                stage.setPointerCapture(e.pointerId);
+            });
+            stage.addEventListener('pointermove', (e) => {
+                if (!cropState.dragging) return;
+                cropState.posX = e.clientX - cropState.startX;
+                cropState.posY = e.clientY - cropState.startY;
+                applyCropTransform();
+            });
+            stage.addEventListener('pointerup', (e) => {
+                cropState.dragging = false;
+                if (stage.hasPointerCapture(e.pointerId)) {
+                    stage.releasePointerCapture(e.pointerId);
+                }
+            });
+        })();
+
+        function applyCroppedAvatar() {
+            const img = document.getElementById('crop-image-el');
+            if (!img.src) return;
+
+            const canvas = document.createElement('canvas');
+            const size = 320;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(0, 0, size, size);
+
+            const stageSize = 224;
+            const ratio = size / stageSize;
+
+            ctx.save();
+            ctx.translate(size / 2 + cropState.posX * ratio, size / 2 + cropState.posY * ratio);
+            ctx.rotate((cropState.rotation * Math.PI) / 180);
+            ctx.scale(cropState.scale, cropState.scale);
+
+            const natW = img.naturalWidth || 224;
+            const natH = img.naturalHeight || 224;
+            const fitScale = Math.max(stageSize / natW, stageSize / natH) * ratio;
+            const drawW = natW * fitScale;
+            const drawH = natH * fitScale;
+
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+
+            const croppedUrl = canvas.toDataURL('image/jpeg', 0.92);
+            if (cropTargetRole === 'me') {
+                state.yourAvatarDataUrl = croppedUrl;
+            } else {
+                state.avatarDataUrl = croppedUrl;
+            }
+
+            persistState();
+            renderIdentity();
+            renderMessages();
+            closeCropperModal();
+            showToast(cropTargetRole === 'me' ? 'Your profile photo updated' : 'Partner photo updated');
+        }
+
+        function setSender(sender, save = true) {
+            state.currentSender = sender;
+            const meBtn = document.getElementById('sender-me-btn');
+            const themBtn = document.getElementById('sender-them-btn');
+            const receiptWrap = document.getElementById('composer-receipt-wrap');
+
+            if (sender === 'me') {
+                meBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
+                themBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+                receiptWrap.classList.remove('hidden');
+            } else {
+                themBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
+                meBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+                receiptWrap.classList.add('hidden');
+            }
+
+            if (save) persistState();
+        }
+
+        function sendTextMessage() {
+            const input = document.getElementById('chat-text-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('Please enter a message first');
+                return;
+            }
+
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = state.currentSender === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'text',
+                sender: state.currentSender,
+                text,
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false
+            });
+
+            input.value = '';
+            persistState();
+            renderMessages();
+        }
+
+        function normalizeImageToDataUrl(rawDataUrl, maxDim = 900) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (!w || !h) {
+                        resolve(rawDataUrl);
+                        return;
+                    }
+                    if (w > maxDim || h > maxDim) {
+                        const scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.88));
+                };
+                img.onerror = () => resolve(rawDataUrl);
+                img.src = rawDataUrl;
+            });
+        }
+
+        function handleChatImageSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('chat-image-filename').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const cleanUrl = await normalizeImageToDataUrl(e.target.result);
+                pendingChatImageDataUrl = cleanUrl;
+                document.getElementById('chat-image-preview-img').src = cleanUrl;
+                document.getElementById('chat-image-preview-box').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function clearPendingChatImage() {
+            pendingChatImageDataUrl = '';
+            document.getElementById('chat-image-filename').textContent = 'Choose photo from device...';
+            document.getElementById('chat-image-preview-img').src = '';
+            document.getElementById('chat-image-preview-box').classList.add('hidden');
+            document.getElementById('chat-image-caption').value = '';
+        }
+
+        function sendImageMessage() {
+            if (!pendingChatImageDataUrl) {
+                showToast('Please choose a picture first');
+                return;
+            }
+
+            const caption = document.getElementById('chat-image-caption').value.trim();
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = state.currentSender === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'image',
+                sender: state.currentSender,
+                imageUrl: pendingChatImageDataUrl,
+                caption,
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+
+            clearPendingChatImage();
+            persistState();
+            renderMessages();
+        }
+
+        function parseSpotifyUrl(url) {
+            try {
+                const parsed = new URL(url.trim());
+                const parts = parsed.pathname.split('/').filter(Boolean);
+                const typeIdx = parts.findIndex(p => p === 'track' || p === 'playlist' || p === 'album' || p === 'episode');
+                if (typeIdx !== -1 && parts[typeIdx + 1]) {
+                    return {
+                        mediaType: parts[typeIdx],
+                        id: parts[typeIdx + 1]
+                    };
+                }
+            } catch (e) {
+                return null;
+            }
+            return null;
+        }
+
+        async function fetchSpotifyOembedMetadata(rawUrl) {
+            const parsed = parseSpotifyUrl(rawUrl);
+            const fallbackType = parsed && parsed.mediaType === 'playlist' ? 'playlist' : 'track';
+
+            try {
+                const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(rawUrl)}`;
+                const res = await fetch(oembedUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    return {
+                        title: data.title || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
+                        subtitle: data.author_name || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
+                        coverUrl: data.thumbnail_url || '',
+                        mediaType: fallbackType
+                    };
+                }
+            } catch (err) {
+                console.warn('oEmbed lookup fallback:', err);
+            }
+
+            return {
+                title: fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track',
+                subtitle: fallbackType === 'playlist' ? 'Shared Playlist' : 'Single Song',
+                coverUrl: '',
+                mediaType: fallbackType
+            };
+        }
+
+        async function fetchAndSendSpotifyLink() {
+            const input = document.getElementById('spotify-link-input');
+            const btn = document.getElementById('fetch-spotify-btn');
+            const rawUrl = input.value.trim();
+
+            if (!rawUrl || !rawUrl.includes('spotify.com')) {
+                showToast('Paste a valid open.spotify.com link');
+                return;
+            }
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Fetching...</span>';
+
+            try {
+                const meta = await fetchSpotifyOembedMetadata(rawUrl);
+                const timeVal = document.getElementById('message-time-input').value.trim();
+                const receiptVal = state.currentSender === 'me'
+                    ? document.getElementById('message-receipt-select').value
+                    : '';
+
+                state.messages.push({
+                    id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    type: 'spotify',
+                    sender: state.currentSender,
+                    mediaType: meta.mediaType,
+                    title: meta.title,
+                    subtitle: meta.subtitle,
+                    coverUrl: meta.coverUrl,
+                    url: rawUrl,
+                    time: timeVal,
+                    receipt: receiptVal,
+                    edited: false,
+                    unsent: false
+                });
+
+                input.value = '';
+                persistState();
+                renderMessages();
+                showToast('Added Spotify card to chat');
+            } catch (e) {
+                showToast('Unable to load Spotify link');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                lucide.createIcons();
+            }
+        }
+
+        async function loadBannerPlaylistFromLink() {
+            const linkInput = document.getElementById('banner-playlist-link');
+            const btn = document.getElementById('banner-fetch-btn');
+            const rawUrl = linkInput.value.trim();
+
+            if (!rawUrl || !rawUrl.includes('spotify.com')) {
+                showToast('Paste a valid Spotify playlist link');
+                return;
+            }
+
+            const origText = btn.textContent;
+            btn.textContent = '...';
+            btn.disabled = true;
+
+            try {
+                const meta = await fetchSpotifyOembedMetadata(rawUrl);
+                linkInput.value = '';
+                addOrPinPlaylistEntry(meta.title, meta.coverUrl, true);
+                showToast('Shared playlist added & pinned!');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not fetch playlist link');
+            } finally {
+                btn.textContent = origText;
+                btn.disabled = false;
+            }
+        }
+
+        function handleCustomMediaCover(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('custom-media-cover-label').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                state.pendingTrackCoverUrl = await normalizeImageToDataUrl(e.target.result, 500);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function sendCustomMediaCard() {
+            const mediaType = document.getElementById('custom-media-type').value;
+            const title = document.getElementById('custom-media-title').value.trim();
+            const subtitle = document.getElementById('custom-media-subtitle').value.trim();
+
+            if (!title) {
+                showToast('Enter a song or playlist title');
+                return;
+            }
+
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = state.currentSender === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'spotify',
+                sender: state.currentSender,
+                mediaType,
+                title,
+                subtitle: subtitle || (mediaType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
+                coverUrl: state.pendingTrackCoverUrl || '',
+                url: '',
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+
+            document.getElementById('custom-media-title').value = '';
+            document.getElementById('custom-media-subtitle').value = '';
+            state.pendingTrackCoverUrl = '';
+            document.getElementById('custom-media-cover-label').textContent = 'Cover Image';
+
+            persistState();
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const list = document.getElementById('messages-list');
+            list.innerHTML = '';
+
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const partnerInitial = partnerDisplay.charAt(0).toUpperCase();
+
+            state.messages.forEach((msg) => {
+                const isMe = msg.sender === 'me';
+                const row = document.createElement('div');
+                row.className = `flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`;
+
+                if (!isMe) {
+                    const av = document.createElement('div');
+                    av.className = 'w-7 h-7 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0 text-[11px] font-bold text-neutral-300 mb-0.5';
+                    if (state.avatarDataUrl) {
+                        av.innerHTML = `<img src="${state.avatarDataUrl}" class="w-full h-full object-cover">`;
+                    } else {
+                        av.textContent = partnerInitial;
+                    }
+                    row.appendChild(av);
+                }
+
+                const quickActions = document.createElement('div');
+                quickActions.className = `msg-quick-actions flex items-center gap-1 self-center ${isMe ? 'order-first' : 'order-last'}`;
+
+                const editQuickBtn = document.createElement('button');
+                editQuickBtn.type = 'button';
+                editQuickBtn.title = 'Edit / Unsend';
+                editQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-[#2e2e2e] text-[10px] text-neutral-300 border border-white/10 cursor-pointer';
+                editQuickBtn.textContent = msg.unsent ? 'Restore' : 'Edit';
+                editQuickBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openMessageModal(msg.id);
+                };
+
+                const delQuickBtn = document.createElement('button');
+                delQuickBtn.type = 'button';
+                delQuickBtn.title = 'Delete';
+                delQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-red-500/20 text-[10px] text-neutral-400 hover:text-red-400 border border-white/10 cursor-pointer';
+                delQuickBtn.textContent = '×';
+                delQuickBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteMessageById(msg.id);
+                };
+
+                quickActions.appendChild(editQuickBtn);
+                quickActions.appendChild(delQuickBtn);
+                row.appendChild(quickActions);
+
+                const bubbleCol = document.createElement('div');
+                bubbleCol.className = `flex flex-col max-w-[78%] cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
+                bubbleCol.onclick = () => openMessageModal(msg.id);
+
+                if (msg.unsent) {
+                    const unsentBubble = document.createElement('div');
+                    unsentBubble.className = `px-3.5 py-2 rounded-2xl border border-white/10 italic text-xs text-neutral-400 ${
+                        isMe ? 'bg-[#1a1a1a] rounded-br-sm' : 'bg-[#1c1c1c] rounded-bl-sm'
+                    }`;
+                    unsentBubble.textContent = isMe ? 'You unsent a message' : `${partnerDisplay} unsent a message`;
+                    bubbleCol.appendChild(unsentBubble);
+                } else if (msg.type === 'text') {
+                    const bubble = document.createElement('div');
+                    bubble.className = `px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.38] break-words ${
+                        isMe
+                            ? 'bg-spotify-green text-black font-medium rounded-br-sm'
+                            : 'bg-spotify-bubbleThem text-white rounded-bl-sm'
+                    }`;
+                    bubble.textContent = msg.text;
+                    bubbleCol.appendChild(bubble);
+                } else if (msg.type === 'image') {
+                    const imgCard = document.createElement('div');
+                    imgCard.className = `relative overflow-visible rounded-2xl border border-white/10 ${isMe ? 'bg-[#1e1e1e] rounded-br-sm' : 'bg-[#262626] rounded-bl-sm'}`;
+
+                    const imgFrame = document.createElement('div');
+                    imgFrame.className = 'overflow-hidden rounded-2xl';
+
+                    const imgEl = document.createElement('img');
+                    imgEl.src = msg.imageUrl;
+                    imgEl.alt = 'Shared photo';
+                    imgEl.className = 'w-[220px] max-w-full max-h-[260px] object-cover block';
+                    imgFrame.appendChild(imgEl);
+
+                    if (msg.caption) {
+                        const cap = document.createElement('p');
+                        cap.className = 'px-3 py-2 text-xs text-white';
+                        cap.textContent = msg.caption;
+                        imgFrame.appendChild(cap);
+                    }
+                    imgCard.appendChild(imgFrame);
+
+                    if (msg.reaction && msg.reaction.enabled) {
+                        const reactorBadge = document.createElement('div');
+                        reactorBadge.className = `absolute -bottom-2.5 ${isMe ? 'left-2.5' : 'right-2.5'} bg-[#262626] border border-white/15 rounded-full px-1.5 py-0.5 shadow-md flex items-center gap-1 leading-none`;
+
+                        const who = msg.reaction.who || 'them';
+                        const yourInitial = ((state.yourName || '').trim() || 'Y').charAt(0).toUpperCase();
+
+                        const renderMiniAvatar = (role) => {
+                            if (role === 'me') {
+                                return state.yourAvatarDataUrl
+                                    ? `<img src="${state.yourAvatarDataUrl}" class="w-3.5 h-3.5 rounded-full object-cover">`
+                                    : `<span class="w-3.5 h-3.5 rounded-full bg-spotify-green text-black text-[8px] font-bold flex items-center justify-center">${yourInitial}</span>`;
+                            }
+                            return state.avatarDataUrl
+                                ? `<img src="${state.avatarDataUrl}" class="w-3.5 h-3.5 rounded-full object-cover">`
+                                : `<span class="w-3.5 h-3.5 rounded-full bg-[#383838] text-neutral-200 text-[8px] font-bold flex items-center justify-center">${partnerInitial}</span>`;
+                        };
+
+                        const avatarsHtml = who === 'both'
+                            ? `<div class="flex items-center -space-x-1">${renderMiniAvatar('them')}${renderMiniAvatar('me')}</div>`
+                            : renderMiniAvatar(who);
+
+                        reactorBadge.innerHTML = `
+                            <span class="text-xs leading-none">${escapeHtml(msg.reaction.emoji || '❤️')}</span>
+                            ${avatarsHtml}
+                        `;
+                        imgCard.appendChild(reactorBadge);
+                    }
+
+                    bubbleCol.appendChild(imgCard);
+                } else if (msg.type === 'spotify') {
+                    const card = document.createElement('div');
+                    card.className = `w-[245px] max-w-full rounded-2xl bg-[#202020] border border-white/10 p-2.5 flex items-center gap-3 ${
+                        isMe ? 'rounded-br-sm' : 'rounded-bl-sm'
+                    }`;
+
+                    const coverBox = document.createElement('div');
+                    coverBox.className = 'w-12 h-12 rounded-lg bg-[#2e2e2e] overflow-hidden flex items-center justify-center shrink-0 text-spotify-green font-bold text-sm';
+                    if (msg.coverUrl) {
+                        coverBox.innerHTML = `<img src="${msg.coverUrl}" alt="Cover" class="w-full h-full object-cover">`;
+                    } else {
+                        coverBox.textContent = '♪';
+                    }
+
+                    const infoBox = document.createElement('div');
+                    infoBox.className = 'min-w-0 flex-1 flex flex-col';
+                    const badgeText = msg.mediaType === 'playlist' ? 'SPOTIFY PLAYLIST' : 'SPOTIFY TRACK';
+                    infoBox.innerHTML = `
+                        <span class="text-[12px] font-bold text-white leading-[1.3] truncate">${escapeHtml(msg.title)}</span>
+                        <span class="text-[11px] text-neutral-400 leading-[1.3] truncate mt-0.5">${escapeHtml(msg.subtitle)}</span>
+                        <span class="text-[9px] font-bold tracking-wider text-spotify-green uppercase mt-1 leading-[1.2]">${badgeText}</span>
+                    `;
+
+                    card.appendChild(coverBox);
+                    card.appendChild(infoBox);
+                    bubbleCol.appendChild(card);
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'spotify',
+                sender: state.currentSender,
+                mediaType: meta.mediaType,
+                title: meta.title,
+                subtitle: meta.subtitle,
+                coverUrl: meta.coverUrl,
+                url: rawUrl,
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+        }
+
+        function openMessageModal(id) {
+            const msg = state.messages.find(m => m.id === id);
+            if (!msg) return;
+
+            activeModalMessageId = id;
+            const modal = document.getElementById('message-action-modal');
+            const editGroup = document.getElementById('modal-edit-text-group');
+            const photoReactionGroup = document.getElementById('modal-photo-reaction-group');
+            const reactionEnabledCheckbox = document.getElementById('modal-reaction-enabled');
+            const reactionEmojiInput = document.getElementById('modal-reaction-emoji');
+            const reactionWhoSelect = document.getElementById('modal-reaction-who');
+            const textarea = document.getElementById('modal-edit-textarea');
+            const editedCheckbox = document.getElementById('modal-edited-checkbox');
+            const timeInput = document.getElementById('modal-edit-time');
+            const receiptGroup = document.getElementById('modal-receipt-group');
+            const receiptSelect = document.getElementById('modal-edit-receipt');
+            const unsendLabel = document.getElementById('modal-unsend-label');
+
+            timeInput.value = msg.time || '';
+            receiptSelect.value = msg.receipt || '';
+            receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
+            unsendLabel.textContent = msg.unsent ? 'Restore Unsent Message' : 'Unsend Message';
+
+            if (msg.type === 'text' && !msg.unsent) {
+                editGroup.classList.remove('hidden');
+                textarea.value = msg.text;
+                editedCheckbox.checked = true;
+            } else {
+                editGroup.classList.add('hidden');
+            }
+
+            if (msg.type === 'image' && !msg.unsent) {
+                photoReactionGroup.classList.remove('hidden');
+                const hasReaction = !!(msg.reaction && msg.reaction.enabled);
+                reactionEnabledCheckbox.checked = hasReaction;
+                reactionEmojiInput.value = (msg.reaction && msg.reaction.emoji) || '❤️';
+                reactionWhoSelect.value = (msg.reaction && msg.reaction.who) || (msg.sender === 'me' ? 'them' : 'me');
+                toggleModalReactionControls(hasReaction);
+            } else {
+                photoReactionGroup.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function toggleModalReactionControls(enabled) {
+            const opts = document.getElementById('modal-reaction-options');
+            opts.classList.toggle('hidden', !enabled);
+        }
+
+        function setQuickReactionEmoji(emoji) {
+            document.getElementById('modal-reaction-emoji').value = emoji;
+            document.getElementById('modal-reaction-enabled').checked = true;
+            toggleModalReactionControls(true);
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('message-action-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalMessageId = null;
+        }
+
+        function saveEditedMessage() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg || msg.type !== 'text') return;
+
+            const newText = document.getElementById('modal-edit-textarea').value.trim();
+            if (!newText) {
+                showToast('Message cannot be empty');
+                return;
+            }
+
+            msg.text = newText;
+            msg.edited = document.getElementById('modal-edited-checkbox').checked;
+            msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
+
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast('Message edited');
+        }
+
+        function saveMessageMetaOnly() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg) return;
+
+            msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
+            if (msg.type === 'image' && !msg.unsent) {
+                const reactionEnabled = document.getElementById('modal-reaction-enabled').checked;
+                const emojiVal = document.getElementById('modal-reaction-emoji').value.trim() || '❤️';
+                const whoVal = document.getElementById('modal-reaction-who').value || 'them';
+                msg.reaction = {
+                    enabled: reactionEnabled,
+                    emoji: emojiVal,
+                    who: whoVal
+                };
+            }
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast('Updated');
+        }
+
+        function toggleUnsendMessage() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg) return;
+
+            msg.unsent = !msg.unsent;
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast(msg.unsent ? 'Message marked as unsent' : 'Message restored');
+        }
+
+        function deleteMessageById(id) {
+            state.messages = state.messages.filter(m => m.id !== id);
+            persistState();
+            renderMessages();
+            showToast('Message deleted');
+        }
+
+        function deleteModalMessage() {
+            if (!activeModalMessageId) return;
+            deleteMessageById(activeModalMessageId);
+            closeMessageModal();
+        }
+
+        function clearChatMessages() {
+            state.messages = [];
+            persistState();
+            renderMessages();
+            showToast('Chat cleared');
+        }
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'spotify',
+                sender: state.currentSender,
+                mediaType,
+                title,
+                subtitle: subtitle || (mediaType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
+                coverUrl: state.pendingTrackCoverUrl || '',
+                url: '',
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+                const bubbleCol = document.createElement('div');
+                bubbleCol.className = `flex flex-col max-w-[78%] min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
+                bubbleCol.onclick = () => openMessageModal(msg.id);
+
+                if (msg.unsent) {
+                    const unsentBubble = document.createElement('div');
+                    unsentBubble.className = `px-3.5 py-2 rounded-2xl border border-white/10 italic text-xs text-neutral-400 chat-text-wrap ${
+                        isMe ? 'bg-[#1a1a1a] rounded-br-sm' : 'bg-[#1c1c1c] rounded-bl-sm'
+                    }`;
+                    unsentBubble.textContent = isMe ? 'You unsent a message' : `${partnerDisplay} unsent a message`;
+                    bubbleCol.appendChild(unsentBubble);
+                } else if (msg.type === 'text') {
+                    const bubble = document.createElement('div');
+                    bubble.className = `px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.38] chat-text-wrap ${
+                        isMe
+                            ? 'bg-spotify-green text-black font-medium rounded-br-sm'
+                            : 'bg-spotify-bubbleThem text-white rounded-bl-sm'
+                    }`;
+                    bubble.textContent = msg.text;
+                    bubbleCol.appendChild(bubble);
+                } else if (msg.type === 'image') {
+                    const imgCard = document.createElement('div');
+                    imgCard.className = `relative overflow-visible rounded-2xl border border-white/10 ${isMe ? 'bg-[#1e1e1e] rounded-br-sm' : 'bg-[#262626] rounded-bl-sm'}`;
+
+                    const imgFrame = document.createElement('div');
+                    imgFrame.className = 'overflow-hidden rounded-2xl';
+
+                    const imgEl = document.createElement('img');
+                    imgEl.src = msg.imageUrl;
+                    imgEl.alt = 'Shared photo';
+                    imgEl.className = 'w-[220px] max-w-full max-h-[260px] object-cover block';
+                    imgFrame.appendChild(imgEl);
+
+                    if (msg.caption) {
+                        const cap = document.createElement('p');
+                        cap.className = 'px-3 py-2 text-xs text-white chat-text-wrap';
+                        cap.textContent = msg.caption;
+                        imgFrame.appendChild(cap);
+                    }
+                    imgCard.appendChild(imgFrame);
+                    bubbleCol.appendChild(imgCard);
+                } else if (msg.type === 'spotify') {
+                    const card = document.createElement('div');
+                    card.className = `w-[245px] max-w-full rounded-2xl bg-[#202020] border border-white/10 p-2.5 flex items-center gap-3 ${
+                        isMe ? 'rounded-br-sm' : 'rounded-bl-sm'
+                    }`;
+
+                    const coverBox = document.createElement('div');
+                    coverBox.className = 'w-12 h-12 rounded-lg bg-[#2e2e2e] overflow-hidden flex items-center justify-center shrink-0 text-spotify-green font-bold text-sm';
+                    if (msg.coverUrl) {
+                        coverBox.innerHTML = `<img src="${msg.coverUrl}" alt="Cover" class="w-full h-full object-cover">`;
+                    } else {
+                        coverBox.textContent = '♪';
+                    }
+
+                    const infoBox = document.createElement('div');
+                    infoBox.className = 'min-w-0 flex-1 flex flex-col';
+                    const badgeText = msg.mediaType === 'playlist' ? 'SPOTIFY PLAYLIST' : 'SPOTIFY TRACK';
+                    infoBox.innerHTML = `
+                        <span class="text-[12px] font-bold text-white leading-[1.3] truncate">${escapeHtml(msg.title)}</span>
+                        <span class="text-[11px] text-neutral-400 leading-[1.3] truncate mt-0.5">${escapeHtml(msg.subtitle)}</span>
+                        <span class="text-[9px] font-bold tracking-wider text-spotify-green uppercase mt-1 leading-[1.2]">${badgeText}</span>
+                    `;
+
+                    card.appendChild(coverBox);
+                    card.appendChild(infoBox);
+                    bubbleCol.appendChild(card);
+                }
+
+                let hasReactionBadge = false;
+                if (!msg.unsent && msg.reaction && msg.reaction.enabled) {
+                    const themEmoji = (msg.reaction.themEmoji || '').trim();
+                    const meEmoji = (msg.reaction.meEmoji || '').trim();
+                    if (themEmoji || meEmoji) {
+                        hasReactionBadge = true;
+                        const reactorBadge = document.createElement('div');
+                        reactorBadge.className = `mt-1.5 bg-[#242424] border border-white/15 rounded-full px-2 py-0.5 shadow-sm flex items-center gap-2 leading-none`;
+
+                        const yourInitial = ((state.yourName || '').trim() || 'Y').charAt(0).toUpperCase();
+                        const renderMiniAvatar = (role) => {
+                            if (role === 'me') {
+                                return state.yourAvatarDataUrl
+                                    ? `<img src="${state.yourAvatarDataUrl}" class="w-3.5 h-3.5 rounded-full object-cover">`
+                                    : `<span class="w-3.5 h-3.5 rounded-full bg-spotify-green text-black text-[8px] font-bold flex items-center justify-center">${yourInitial}</span>`;
+                            }
+                            return state.avatarDataUrl
+                                ? `<img src="${state.avatarDataUrl}" class="w-3.5 h-3.5 rounded-full object-cover">`
+                                : `<span class="w-3.5 h-3.5 rounded-full bg-[#383838] text-neutral-200 text-[8px] font-bold flex items-center justify-center">${partnerInitial}</span>`;
+                        };
+
+                        const parts = [];
+                        if (themEmoji) {
+                            parts.push(`<span class="inline-flex items-center gap-1">${renderMiniAvatar('them')}<span class="text-xs">${escapeHtml(themEmoji)}</span></span>`);
+                        }
+                        if (meEmoji) {
+                            parts.push(`<span class="inline-flex items-center gap-1">${renderMiniAvatar('me')}<span class="text-xs">${escapeHtml(meEmoji)}</span></span>`);
+                        }
+                        reactorBadge.innerHTML = parts.join('');
+                        bubbleCol.appendChild(reactorBadge);
+                    }
+                }
+
+                const metaParts = [];
+                if (msg.edited && !msg.unsent) metaParts.push('Edited');
+                if (msg.time) metaParts.push(msg.time);
+                if (isMe && msg.receipt && !msg.unsent) metaParts.push(msg.receipt);
+
+                if (metaParts.length > 0) {
+                    const metaEl = document.createElement('div');
+                    metaEl.className = `text-[10px] text-neutral-400 px-1 leading-[1.25] ${hasReactionBadge ? 'mt-1' : 'mt-1'}`;
+                    metaEl.textContent = metaParts.join(' • ');
+                    bubbleCol.appendChild(metaEl);
+                }
+
+                row.appendChild(bubbleCol);
+                list.appendChild(row);
+            });
+        }
+
+        function openMessageModal(id) {
+            const msg = state.messages.find(m => m.id === id);
+            if (!msg) return;
+
+            activeModalMessageId = id;
+            const modal = document.getElementById('message-action-modal');
+            const editGroup = document.getElementById('modal-edit-text-group');
+            const photoReactionGroup = document.getElementById('modal-photo-reaction-group');
+            const reactionEnabledCheckbox = document.getElementById('modal-reaction-enabled');
+            const reactionThemInput = document.getElementById('modal-reaction-them-emoji');
+            const reactionMeInput = document.getElementById('modal-reaction-me-emoji');
+            const textarea = document.getElementById('modal-edit-textarea');
+            const editedCheckbox = document.getElementById('modal-edited-checkbox');
+            const timeInput = document.getElementById('modal-edit-time');
+            const receiptGroup = document.getElementById('modal-receipt-group');
+            const receiptSelect = document.getElementById('modal-edit-receipt');
+            const unsendLabel = document.getElementById('modal-unsend-label');
+
+            timeInput.value = msg.time || '';
+            receiptSelect.value = msg.receipt || '';
+            receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
+            unsendLabel.textContent = msg.unsent ? 'Restore Unsent Message' : 'Unsend Message';
+
+            if (msg.type === 'text' && !msg.unsent) {
+                editGroup.classList.remove('hidden');
+                textarea.value = msg.text;
+                editedCheckbox.checked = true;
+            } else {
+                editGroup.classList.add('hidden');
+            }
+
+            if (!msg.unsent) {
+                photoReactionGroup.classList.remove('hidden');
+                const rx = msg.reaction || {};
+                const hasReaction = !!rx.enabled;
+                reactionEnabledCheckbox.checked = hasReaction;
+                reactionThemInput.value = rx.themEmoji || (rx.who === 'them' ? (rx.emoji || '❤️') : (rx.who === 'both' ? (rx.emoji || '❤️') : ''));
+                reactionMeInput.value = rx.meEmoji || (rx.who === 'me' ? (rx.emoji || '❤️') : (rx.who === 'both' ? (rx.emoji || '❤️') : ''));
+                toggleModalReactionControls(hasReaction);
+            } else {
+                photoReactionGroup.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function toggleModalReactionControls(enabled) {
+            const opts = document.getElementById('modal-reaction-options');
+            opts.classList.toggle('hidden', !enabled);
+        }
+
+        function applyQuickPairReaction(themEmoji, meEmoji) {
+            document.getElementById('modal-reaction-them-emoji').value = themEmoji;
+            document.getElementById('modal-reaction-me-emoji').value = meEmoji;
+            document.getElementById('modal-reaction-enabled').checked = true;
+            toggleModalReactionControls(true);
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('message-action-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalMessageId = null;
+        }
+
+        function saveEditedMessage() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg || msg.type !== 'text') return;
+
+            const newText = document.getElementById('modal-edit-textarea').value.trim();
+            if (!newText) {
+                showToast('Message cannot be empty');
+                return;
+            }
+
+            msg.text = newText;
+            msg.edited = document.getElementById('modal-edited-checkbox').checked;
+            msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
+
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast('Message edited');
+        }
+
+        function saveMessageMetaOnly() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg) return;
+
+            msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
+            if (!msg.unsent) {
+                const reactionEnabled = document.getElementById('modal-reaction-enabled').checked;
+                const themEmoji = document.getElementById('modal-reaction-them-emoji').value.trim();
+                const meEmoji = document.getElementById('modal-reaction-me-emoji').value.trim();
+                msg.reaction = {
+                    enabled: reactionEnabled && !!(themEmoji || meEmoji),
+                    themEmoji,
+                    meEmoji
+                };
+            }
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast('Updated');
+        }
+
+        function toggleUnsendMessage() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg) return;
+
+            msg.unsent = !msg.unsent;
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast(msg.unsent ? 'Message marked as unsent' : 'Message restored');
+        }
+
+        function deleteMessageById(id) {
+            state.messages = state.messages.filter(m => m.id !== id);
+            persistState();
+            renderMessages();
+            showToast('Message deleted');
+        }
+
+        function deleteModalMessage() {
+            if (!activeModalMessageId) return;
+            deleteMessageById(activeModalMessageId);
+            closeMessageModal();
+        }
+
+        function clearChatMessages() {
+            state.messages = [];
+            persistState();
+            renderMessages();
+            showToast('Chat cleared');
+        }
+
+        function openChatMenuModal() {
+            const partnerDisplay = (state.recipientName || '').trim() || 'Character';
+            document.getElementById('chat-menu-title').textContent = `${partnerDisplay}'s Archive & Albums`;
+            switchChatMenuTab(activeMenuTab || 'photos');
+            const modal = document.getElementById('chat-menu-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeChatMenuModal() {
+            const modal = document.getElementById('chat-menu-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchChatMenuTab(tab) {
+            activeMenuTab = tab;
+            ['photos', 'playlists', 'songs', 'albums'].forEach((t) => {
+                const btn = document.getElementById(`menu-tab-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'py-2 px-1.5 rounded-xl text-[11px] font-semibold bg-spotify-green text-black cursor-pointer';
+                } else {
+                    btn.className = 'py-2 px-1.5 rounded-xl text-[11px] font-semibold text-neutral-400 hover:text-white cursor-pointer';
+                }
+            });
+            renderChatMenuContent();
+        }
+
+        function renderChatMenuContent() {
+            const container = document.getElementById('chat-menu-content');
+            container.innerHTML = '';
+
+            if (activeMenuTab === 'photos') {
+                const photos = (state.messages || []).filter(m => !m.unsent && m.type === 'image' && m.imageUrl);
+                if (!photos.length) {
+                    container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-6">No pictures sent in this chat yet.</p>';
+                    return;
+                }
+                const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+                const yourDisplay = (state.yourName || '').trim() || 'You';
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                photos.forEach((p, idx) => {
+                    const senderLabel = p.sender === 'me' ? yourDisplay : partnerDisplay;
+                    const noteAuthorLabel = p.noteAuthor === 'me' ? yourDisplay : (p.noteAuthor === 'them' ? partnerDisplay : senderLabel);
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl overflow-hidden bg-[#222222] border border-white/10 flex flex-col gap-2 p-2.5';
+                    card.innerHTML = `
+                        <img src="${p.imageUrl}" class="w-full h-36 object-cover rounded-xl">
+                        <div class="text-[11px] text-neutral-300 flex flex-col gap-1">
+                            <p><span class="text-neutral-400">Sent by:</span> <span class="font-semibold text-white">${escapeHtml(senderLabel)}</span></p>
+                            ${p.caption ? `<p class="chat-text-wrap"><span class="text-neutral-400">Note/Text by ${escapeHtml(noteAuthorLabel)}:</span> "${escapeHtml(p.caption)}"</p>` : '<p class="text-neutral-500 italic">No note/text added</p>'}
+                        </div>
+                        <button type="button" class="save-single-photo-btn w-full py-1.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-[11px] cursor-pointer">Save Photo Mockup</button>
+                    `;
+                    card.querySelector('.save-single-photo-btn').onclick = () => saveSinglePhotoMockup(p, idx + 1);
+                    grid.appendChild(card);
+                });
+                container.appendChild(grid);
+                return;
+            }
+
+            if (activeMenuTab === 'playlists') {
+                const saved = Array.isArray(state.savedPlaylists) ? state.savedPlaylists : [];
+                const msgPlaylists = (state.messages || [])
+                    .filter(m => !m.unsent && m.type === 'spotify' && m.mediaType === 'playlist')
+                    .map(m => ({ id: m.id, name: m.title, note: '', coverUrl: m.coverUrl || '' }));
+
+                const combined = [...saved];
+                msgPlaylists.forEach((mp) => {
+                    if (!combined.some(c => c.name === mp.name)) combined.push(mp);
+                });
+
+                if (!combined.length) {
+                    container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-6">No playlists saved or sent yet.</p>';
+                    return;
+                }
+
+                combined.forEach((pl) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl bg-[#222222] border border-white/[0.06] flex flex-col gap-2';
+                    const thumb = pl.coverUrl
+                        ? `<img src="${pl.coverUrl}" class="w-11 h-11 rounded-lg object-cover shrink-0">`
+                        : `<div class="w-11 h-11 rounded-lg bg-[#303030] flex items-center justify-center text-spotify-green font-bold shrink-0">♪</div>`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            ${thumb}
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white truncate">${escapeHtml(pl.name)}</p>
+                                <p class="text-[10px] text-spotify-green uppercase font-semibold">Saved to Character</p>
+                            </div>
+                        </div>
+                        <input type="text" value="${escapeHtml(pl.note || '')}" placeholder="Write a little message for this playlist..." class="w-full bg-[#181818] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    `;
+                    const noteInput = row.querySelector('input');
+                    noteInput.oninput = (e) => {
+                        if (saved.some(s => s.id === pl.id)) {
+                            updatePlaylistNoteInLibrary(pl.id, e.target.value);
+                        } else {
+                            addOrPinPlaylistEntry(pl.name, pl.coverUrl, false, e.target.value);
+                        }
+                    };
+                    container.appendChild(row);
+                });
+                return;
+            }
+
+            if (activeMenuTab === 'songs') {
+                const songs = (state.messages || []).filter(m => !m.unsent && m.type === 'spotify' && m.mediaType !== 'playlist');
+                if (!songs.length && !state.nowPlayingSong) {
+                    container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-6">No songs shared in this chat yet.</p>';
+                    return;
+                }
+
+                if (state.nowPlayingSong) {
+                    const liveCard = document.createElement('div');
+                    liveCard.className = 'p-3 rounded-2xl bg-[#1e2922] border border-spotify-green/30 flex items-center gap-3';
+                    liveCard.innerHTML = `
+                        <div class="w-10 h-10 rounded-lg bg-spotify-green/20 flex items-center justify-center text-spotify-green font-bold shrink-0">♪</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-bold text-spotify-green uppercase">Currently Listening</p>
+                            <p class="text-xs font-bold text-white truncate">${escapeHtml(state.nowPlayingSong)}</p>
+                            ${state.nowPlayingArtist ? `<p class="text-[11px] text-neutral-300 truncate">${escapeHtml(state.nowPlayingArtist)}</p>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(liveCard);
+                }
+
+                songs.forEach((sg) => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-[#222222] border border-white/[0.06] flex items-center gap-3';
+                    const cover = sg.coverUrl
+                        ? `<img src="${sg.coverUrl}" class="w-11 h-11 rounded-lg object-cover shrink-0">`
+                        : `<div class="w-11 h-11 rounded-lg bg-[#303030] flex items-center justify-center text-spotify-green font-bold shrink-0">♪</div>`;
+                    card.innerHTML = `
+                        ${cover}
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-white truncate">${escapeHtml(sg.title)}</p>
+                            <p class="text-[11px] text-neutral-400 truncate">${escapeHtml(sg.subtitle)}</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                return;
+            }
+
+            if (activeMenuTab === 'albums') {
+                if (!Array.isArray(state.characterAlbums)) state.characterAlbums = [];
+
+                const creator = document.createElement('div');
+                creator.className = 'p-3 rounded-2xl bg-[#202020] border border-white/10 flex flex-col gap-2';
+                creator.innerHTML = `
+                    <p class="text-xs font-semibold text-white">Create New Album</p>
+                    <div class="flex gap-2">
+                        <input id="new-album-title" type="text" placeholder="Album title..." class="flex-1 bg-[#161616] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        <button id="create-album-btn" class="px-3 py-1.5 rounded-xl bg-spotify-green text-black font-semibold text-xs cursor-pointer">Create</button>
+                    </div>
+                `;
+                creator.querySelector('#create-album-btn').onclick = () => {
+                    const titleEl = creator.querySelector('#new-album-title');
+                    const albumTitle = titleEl.value.trim();
+                    if (!albumTitle) {
+                        showToast('Enter an album name');
+                        return;
+                    }
+                    state.characterAlbums.unshift({
+                        id: 'alb-' + Date.now(),
+                        title: albumTitle,
+                        items: []
+                    });
+                    persistState();
+                    renderChatMenuContent();
+                    showToast('Album created');
+                };
+                container.appendChild(creator);
+
+                if (!state.characterAlbums.length) {
+                    container.innerHTML += '<p class="text-xs text-neutral-400 text-center py-4">No albums yet. Create one above and put photos or notes inside.</p>';
+                    return;
+                }
+
+                state.characterAlbums.forEach((alb) => {
+                    const albCard = document.createElement('div');
+                    albCard.className = 'p-3.5 rounded-2xl bg-[#222222] border border-white/[0.08] flex flex-col gap-2.5';
+
+                    const itemsHtml = (alb.items || []).map((it) => `
+                        <div class="p-2 rounded-xl bg-[#181818] border border-white/[0.05] flex items-center gap-2.5">
+                            ${it.imageUrl ? `<img src="${it.imageUrl}" class="w-10 h-10 rounded-lg object-cover shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-[#282828] flex items-center justify-center text-xs text-spotify-green shrink-0">✦</div>`}
+                            <p class="text-xs text-neutral-200 chat-text-wrap flex-1">${escapeHtml(it.note || '')}</p>
+                        </div>
+                    `).join('');
+
+                    albCard.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold text-white">${escapeHtml(alb.title)}</p>
+                            <span class="text-[10px] text-neutral-400">${(alb.items || []).length} items</span>
+                        </div>
+                        <div class="flex flex-col gap-1.5">${itemsHtml}</div>
+                        <div class="flex flex-col gap-2 pt-1 border-t border-white/[0.06]">
+                            <input type="text" placeholder="Add a note or caption to this album..." class="album-item-note w-full bg-[#161616] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                            <div class="flex items-center justify-between gap-2">
+                                <input type="file" accept="image/*" class="hidden album-item-file">
+                                <button type="button" class="album-pick-photo-btn px-2.5 py-1.5 rounded-xl bg-[#2b2b2b] hover:bg-[#353535] text-[11px] text-neutral-200 cursor-pointer">Pick Photo</button>
+                                <button type="button" class="album-add-item-btn px-3 py-1.5 rounded-xl bg-spotify-green text-black font-semibold text-[11px] cursor-pointer">Add to Album</button>
+                            </div>
+                        </div>
+                    `;
+
+                    let chosenPhoto = '';
+                    const fileInput = albCard.querySelector('.album-item-file');
+                    const pickBtn = albCard.querySelector('.album-pick-photo-btn');
+                    const addBtn = albCard.querySelector('.album-add-item-btn');
+                    const noteField = albCard.querySelector('.album-item-note');
+
+                    pickBtn.onclick = () => fileInput.click();
+                    fileInput.onchange = async (ev) => {
+                        const f = ev.target.files[0];
+                        if (!f) return;
+                        const r = new FileReader();
+                        r.onload = async (re) => {
+                            chosenPhoto = await normalizeImageToDataUrl(re.target.result, 500);
+                            pickBtn.textContent = 'Photo Ready ✓';
+                        };
+                        r.readAsDataURL(f);
+                    };
+
+                    addBtn.onclick = () => {
+                        const noteTxt = noteField.value.trim();
+                        if (!noteTxt && !chosenPhoto) {
+                            showToast('Add a photo or note first');
+                            return;
+                        }
+                        if (!Array.isArray(alb.items)) alb.items = [];
+                        alb.items.push({
+                            id: 'item-' + Date.now(),
+                            note: noteTxt,
+                            imageUrl: chosenPhoto
+                        });
+                        persistState();
+                        renderChatMenuContent();
+                        renderStudioArchiveTab();
+                        showToast('Added to album');
+                    };
+
+                    container.appendChild(albCard);
+                });
+            }
+        }
+
+        function renderStudioArchiveTab() {
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+
+            const photosBox = document.getElementById('studio-archive-photos');
+            photosBox.innerHTML = '';
+            const photos = (state.messages || []).filter(m => !m.unsent && m.type === 'image' && m.imageUrl);
+
+            if (!photos.length) {
+                photosBox.innerHTML = '<p class="text-xs text-neutral-400">No pictures sent yet.</p>';
+            } else {
+                photos.forEach((p, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl bg-[#222222] border border-white/[0.06] flex flex-col gap-2.5';
+                    const currentNoteAuthor = p.noteAuthor || p.sender || 'them';
+                    row.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <img src="${p.imageUrl}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/10">
+                            <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                                <p class="text-[11px] text-neutral-300">Sent by: <span class="font-bold text-spotify-green">${escapeHtml(p.sender === 'me' ? yourDisplay : partnerDisplay)}</span></p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    <select class="photo-note-author bg-[#181818] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white">
+                                        <option value="them" ${currentNoteAuthor === 'them' ? 'selected' : ''}>Note by ${escapeHtml(partnerDisplay)}</option>
+                                        <option value="me" ${currentNoteAuthor === 'me' ? 'selected' : ''}>Note by ${escapeHtml(yourDisplay)}</option>
+                                    </select>
+                                    <input type="text" value="${escapeHtml(p.caption || '')}" placeholder="Note or text on photo..." class="photo-note-input bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-neutral-500">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" class="save-photo-btn flex-1 py-1.5 px-3 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs cursor-pointer">Save Photo Mockup</button>
+                        </div>
+                    `;
+
+                    const authorSelect = row.querySelector('.photo-note-author');
+                    const noteInput = row.querySelector('.photo-note-input');
+                    const saveBtn = row.querySelector('.save-photo-btn');
+
+                    authorSelect.onchange = () => {
+                        p.noteAuthor = authorSelect.value;
+                        persistState();
+                        renderMessages();
+                    };
+                    noteInput.oninput = () => {
+                        p.caption = noteInput.value;
+                        persistState();
+                        renderMessages();
+                    };
+                    saveBtn.onclick = () => saveSinglePhotoMockup(p, idx + 1);
+                    photosBox.appendChild(row);
+                });
+            }
+
+            const plBox = document.getElementById('studio-archive-playlists');
+            plBox.innerHTML = '';
+            const savedPl = Array.isArray(state.savedPlaylists) ? state.savedPlaylists : [];
+            if (!savedPl.length) {
+                plBox.innerHTML = '<p class="text-xs text-neutral-400">No playlists saved yet.</p>';
+            } else {
+                savedPl.forEach((pl) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-2.5 rounded-xl bg-[#222222] border border-white/[0.06] flex flex-col gap-1.5';
+                    row.innerHTML = `
+                        <p class="text-xs font-semibold text-white truncate">${escapeHtml(pl.name)}</p>
+                        <input type="text" value="${escapeHtml(pl.note || '')}" placeholder="Little message for this playlist..." class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-neutral-500">
+                    `;
+                    row.querySelector('input').oninput = (e) => {
+                        updatePlaylistNoteInLibrary(pl.id, e.target.value);
+                    };
+                    plBox.appendChild(row);
+                });
+            }
+
+            const songsBox = document.getElementById('studio-archive-songs');
+            songsBox.innerHTML = '';
+            const songs = (state.messages || []).filter(m => !m.unsent && m.type === 'spotify' && m.mediaType !== 'playlist');
+            if (!songs.length && !state.nowPlayingSong) {
+                songsBox.innerHTML = '<p class="text-xs text-neutral-400">No songs yet.</p>';
+            } else {
+                if (state.nowPlayingSong) {
+                    songsBox.innerHTML += `<div class="p-2.5 rounded-xl bg-[#222222] border border-white/[0.06] text-xs"><span class="text-spotify-green font-semibold">Now Playing:</span> ${escapeHtml(state.nowPlayingSong)} ${state.nowPlayingArtist ? '• ' + escapeHtml(state.nowPlayingArtist) : ''}</div>`;
+                }
+                songs.forEach((s) => {
+                    songsBox.innerHTML += `<div class="p-2.5 rounded-xl bg-[#222222] border border-white/[0.06] text-xs text-white font-medium">${escapeHtml(s.title)} <span class="text-neutral-400 font-normal">${s.subtitle ? '• ' + escapeHtml(s.subtitle) : ''}</span></div>`;
+                });
+            }
+
+            const albBox = document.getElementById('studio-archive-albums');
+            albBox.innerHTML = '';
+            if (!Array.isArray(state.characterAlbums)) state.characterAlbums = [];
+            albBox.innerHTML = `
+                <div class="flex gap-2">
+                    <input id="studio-new-album-input" type="text" placeholder="New album name..." class="flex-1 bg-[#222222] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500">
+                    <button id="studio-add-album-btn" type="button" class="px-3 py-1.5 rounded-xl bg-spotify-green text-black font-semibold text-xs cursor-pointer">Add Album</button>
+                </div>
+            `;
+            albBox.querySelector('#studio-add-album-btn').onclick = () => {
+                const val = albBox.querySelector('#studio-new-album-input').value.trim();
+                if (!val) {
+                    showToast('Enter an album name');
+                    return;
+                }
+                state.characterAlbums.unshift({ id: 'alb-' + Date.now(), title: val, items: [] });
+                persistState();
+                renderStudioArchiveTab();
+                showToast('Album added');
+            };
+
+            state.characterAlbums.forEach((alb) => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-2xl bg-[#222222] border border-white/[0.06] flex flex-col gap-2';
+                const itemsSummary = (alb.items || []).map(it => `<div class="text-[11px] text-neutral-300 bg-[#181818] px-2.5 py-1.5 rounded-lg">${escapeHtml(it.note || 'Photo')}</div>`).join('');
+                card.innerHTML = `
+                    <p class="text-xs font-bold text-white">${escapeHtml(alb.title)}</p>
+                    <div class="flex flex-col gap-1">${itemsSummary}</div>
+                    <div class="flex gap-1.5">
+                        <input type="text" placeholder="Put something in this album..." class="alb-note-in flex-1 bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white placeholder-neutral-500">
+                        <button type="button" class="alb-save-btn px-2.5 py-1 rounded-lg bg-[#2e2e2e] hover:bg-[#3a3a3a] text-xs text-white cursor-pointer">Put</button>
+                    </div>
+                `;
+                card.querySelector('.alb-save-btn').onclick = () => {
+                    const txt = card.querySelector('.alb-note-in').value.trim();
+                    if (!txt) return;
+                    if (!Array.isArray(alb.items)) alb.items = [];
+                    alb.items.push({ id: 'it-' + Date.now(), note: txt, imageUrl: '' });
+                    persistState();
+                    renderStudioArchiveTab();
+                };
+                albBox.appendChild(card);
+            });
+        }
+
+        async function saveSinglePhotoMockup(photoMsg, indexNum = 1) {
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+            const senderLabel = photoMsg.sender === 'me' ? yourDisplay : partnerDisplay;
+            const noteAuthorRole = photoMsg.noteAuthor || photoMsg.sender || 'them';
+            const noteAuthorLabel = noteAuthorRole === 'me' ? yourDisplay : partnerDisplay;
+
+            const tempCard = document.createElement('div');
+            tempCard.style.position = 'fixed';
+            tempCard.style.left = '-9999px';
+            tempCard.style.top = '0';
+            tempCard.style.width = '360px';
+            tempCard.style.background = '#121212';
+            tempCard.style.color = '#ffffff';
+            tempCard.style.borderRadius = '24px';
+            tempCard.style.padding = '16px';
+            tempCard.style.fontFamily = 'Inter, system-ui, sans-serif';
+            tempCard.innerHTML = `
+                <div style="font-size:11px;font-weight:700;color:#1DB954;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">
+                    Sent by ${escapeHtml(senderLabel)}
+                </div>
+                <img src="${photoMsg.imageUrl}" style="width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#181818;display:block;">
+                ${photoMsg.caption ? `
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#222222;font-size:12px;color:#ffffff;line-height:1.4;">
+                        <span style="color:#B3B3B3;font-size:11px;display:block;margin-bottom:2px;">Note by ${escapeHtml(noteAuthorLabel)}:</span>
+                        ${escapeHtml(photoMsg.caption)}
+                    </div>
+                ` : ''}
+            `;
+            document.body.appendChild(tempCard);
+
+            try {
+                await waitForAllImagesLoaded(tempCard);
+                const dataUrl = await htmlToImage.toPng(tempCard, {
+                    pixelRatio: 3,
+                    backgroundColor: '#121212'
+                });
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const fileName = `photo-mockup-${indexNum}-${Date.now()}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: fileName
+                    });
+                    showToast('Ready to save to album');
+                } else {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = dataUrl;
+                    link.click();
+                    showToast('Photo mockup saved');
+                }
+            } catch (err) {
+                console.error('Photo export error:', err);
+                showToast('Could not save photo mockup');
+            } finally {
+                tempCard.remove();
+            }
+        }
+
+        async function waitForAllImagesLoaded(container) {
+            const imgs = Array.from(container.querySelectorAll('img'));
+            await Promise.all(
+                imgs.map(async (img) => {
+                    try {
+                        if (img.src && !img.src.startsWith('data:')) {
+                            const resp = await fetch(img.src, { mode: 'cors' });
+                            if (resp.ok) {
+                                const blob = await resp.blob();
+                                const b64 = await new Promise((res) => {
+                                    const fr = new FileReader();
+                                    fr.onloadend = () => res(fr.result);
+                                    fr.readAsDataURL(blob);
+                                });
+                                if (typeof b64 === 'string' && b64.startsWith('data:')) {
+                                    img.src = b64;
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        // Keep existing src if external fetch is blocked
+                    }
+
+                    if (img.complete && img.naturalWidth > 0) {
+                        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+                    }
+                    return new Promise((resolve) => {
+                        img.addEventListener('load', () => {
+                            if (img.decode) {
+                                img.decode().catch(() => {}).finally(resolve);
+                            } else {
+                                resolve();
+                            }
+                        }, { once: true });
+                        img.addEventListener('error', resolve, { once: true });
+                    });
+                })
+            );
+        }
+
+        async function saveMockupAsImage() {
+            const target = document.getElementById('mockup-capture-target');
+            const btn = document.getElementById('save-mockup-btn');
+            const origHtml = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>Saving...</span>';
+            target.classList.add('exporting');
+
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                await waitForAllImagesLoaded(target);
+
+                const rect = target.getBoundingClientRect();
+                const width = Math.round(rect.width);
+                const height = Math.round(rect.height);
+
+                const dataUrl = await htmlToImage.toPng(target, {
+                    width,
+                    height,
+                    pixelRatio: 3,
+                    backgroundColor: '#121212',
+                    style: {
+                        width: `${width}px`,
+                        height: `${height}px`,
+                        maxWidth: 'none',
+                        transform: 'none'
+                    }
+                });
+
+                target.classList.remove('exporting');
+
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const fileName = `spotify-dm-mockup-${Date.now()}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: fileName
+                    });
+                    showToast('Ready to save to album');
+                } else {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = dataUrl;
+                    link.click();
+                    showToast('Mockup image saved');
+                }
+            } catch (err) {
+                target.classList.remove('exporting');
+                console.error('Export error:', err);
+                showToast('Could not export image');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                lucide.createIcons();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
