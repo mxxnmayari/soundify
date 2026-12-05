@@ -285,42 +285,42 @@
                         <input id="playlist-note-input" type="text" placeholder="Little note for this playlist (optional)..." oninput="updatePlaylistNote(this.value)" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
                         <div class="grid grid-cols-2 gap-2">
                             <input type="file" id="playlist-cover-upload" accept="image/*" class="hidden" onchange="handlePlaylistCoverUpload(event)">
-                            <button onclick="document.getElementById('playlist-cover-upload').click()" class="w-full bg-[#242424] hover:bg-[#2c2c2c] border border-white/10 rounded-xl px-3 py-2 text-xs text-neutral-300 flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="image" class="w-3.5 h-3.5 text-spotify-green shrink-0"></i>
-                                <span class="truncate">Cover Art</span>
-                            </button>
-                            <button onclick="savePlaylistToLibrary()" class="w-full bg-spotify-green/15 hover:bg-spotify-green/25 border border-spotify-green/40 text-spotify-green font-semibold rounded-xl px-3 py-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="pin" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span class="truncate">Add Stacked Pin</span>
-                            </button>
-                        </div>
-
-                        <div id="pinned-playlists-list" class="flex flex-col gap-1.5 mt-1"></div>
-                    </div>
-                </div>
-
-                <!-- Mockup Layout & Blocked Controls -->
-                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+            <!-- Avatar Cropper Modal -->
+            <div id="cropper-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+                <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-sm w-full p-5 flex flex-col gap-4 shadow-2xl">
                     <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-white">Show Bottom Message Bar</p>
-                            <p class="text-[11px] text-spotify-subtext">Include or hide the bottom input bar when saving</p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="toggle-bottom-bar" checked onchange="toggleBottomBar(this.checked)" class="sr-only peer">
-                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
-                        </label>
+                        <h3 id="cropper-modal-title" class="text-sm font-bold text-white">Adjust & Crop Photo</h3>
+                        <button onclick="closeCropperModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
                     </div>
 
-                    <div class="border-t border-white/[0.06] pt-3 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-red-400">Blocked User</p>
-                            <p class="text-[11px] text-spotify-subtext">Show Spotify blocked notice in the chat</p>
+                    <div id="crop-aspect-picker" class="hidden grid-cols-2 gap-2">
+                        <button id="crop-ratio-square" type="button" onclick="setCropAspect('square')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black cursor-pointer">Square (1:1)</button>
+                        <button id="crop-ratio-45" type="button" onclick="setCropAspect('4:5')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-[#262626] text-neutral-300 border border-white/10 cursor-pointer">Portrait (4:5)</button>
+                    </div>
+
+                    <div class="flex justify-center">
+                        <div id="crop-stage" class="relative w-56 h-56 rounded-full overflow-hidden bg-[#101010] border-2 border-spotify-green cursor-grab active:cursor-grabbing flex items-center justify-center">
+                            <img id="crop-image-el" src="" alt="Crop source" class="max-w-none origin-center pointer-events-none select-none">
                         </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="toggle-blocked-user" onchange="toggleBlockedUser(this.checked)" class="sr-only peer">
-                            <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-500"></div>
-                        </label>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-xs text-neutral-400">
+                            <span>Zoom</span>
+                            <span id="crop-zoom-val">100%</span>
+                        </div>
+                        <input id="crop-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-[#1DB954] cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <button onclick="rotateCropImage(-90)" class="flex-1 py-2 rounded-xl bg-[#252525] hover:bg-[#303030] text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">Rotate Left</button>
+                            <button onclick="rotateCropImage(90)" class="flex-1 py-2 rounded-xl bg-[#252525] hover:bg-[#303030] text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">Rotate Right</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="closeCropperModal()" class="py-2.5 rounded-xl bg-[#242424] hover:bg-[#2e2e2e] text-xs font-semibold text-neutral-300 cursor-pointer">Cancel</button>
+                        <button onclick="applyCroppedAvatar()" class="py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-xs font-semibold text-black cursor-pointer">Apply Photo</button>
                     </div>
                 </div>
             </div>
@@ -803,6 +803,7 @@
         let pendingAlbumItemImage = '';
         let cropState = {
             imgSrc: '',
+            aspect: 'circle',
             scale: 1,
             rotation: 0,
             posX: 0,
@@ -1478,60 +1479,10 @@
                 stackedContainer.classList.remove('hidden');
                 extraStacked.forEach((sp) => {
                     const row = document.createElement('div');
-                    row.className = 'flex items-center gap-2.5 py-1 px-2 rounded-lg bg-[#1f1f1f]/90 border border-white/[0.05]';
-                    const spThumb = sp.coverUrl
-                        ? `<img src="${sp.coverUrl}" class="w-7 h-7 rounded object-cover shrink-0">`
-                        : `<div class="w-7 h-7 rounded bg-[#2c2c2c] flex items-center justify-center text-[10px] font-bold text-spotify-green shrink-0">♪</div>`;
-                    row.innerHTML = `
-                        ${spThumb}
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-semibold text-white truncate">${escapeHtml(sp.name)}</p>
-                            ${sp.note ? `<p class="text-[10px] text-neutral-400 chat-text-wrap">"${escapeHtml(sp.note)}"</p>` : ''}
-                        </div>
-                    `;
-                    stackedContainer.appendChild(row);
-                });
-            }
-
-            const dateDiv = document.getElementById('chat-date-divider');
-            const dateVal = (state.chatDate || '').trim();
-            dateDiv.classList.toggle('hidden', !dateVal);
-            dateDiv.textContent = dateVal;
-
-            const bottomContainer = document.getElementById('bottom-bar-container');
-            const normalBar = document.getElementById('normal-input-bar');
-            const blockedBar = document.getElementById('blocked-notice-bar');
-            const blockedText = document.getElementById('blocked-notice-text');
-
-            if (state.isBlocked) {
-                bottomContainer.classList.remove('hidden');
-                normalBar.classList.add('hidden');
-                blockedBar.classList.remove('hidden');
-                blockedText.textContent = `You blocked ${partnerDisplay}. You can't send or receive messages unless you unblock them.`;
-            } else if (state.showBottomBar) {
-                bottomContainer.classList.remove('hidden');
-                normalBar.classList.remove('hidden');
-                blockedBar.classList.add('hidden');
-            } else {
-                bottomContainer.classList.add('hidden');
-            }
-        }
-
-        function handleAvatarSelected(event, role = 'partner') {
-            const file = event.target.files[0];
-            if (!file) return;
-            cropTargetRole = role;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                openCropperWithImage(e.target.result);
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        function openCropperWithImage(dataUrl) {
+        function openCropperWithImage(dataUrl, aspect = 'circle') {
             cropState = {
                 imgSrc: dataUrl,
+                aspect: aspect || 'circle',
                 scale: 1,
                 rotation: 0,
                 posX: 0,
@@ -1541,15 +1492,65 @@
                 startY: 0
             };
 
+            const titleEl = document.getElementById('cropper-modal-title');
+            const aspectPicker = document.getElementById('crop-aspect-picker');
+            const isChatPhoto = cropState.aspect === 'square' || cropState.aspect === '4:5';
+
+            titleEl.textContent = isChatPhoto ? 'Crop Picture (1:1 or 4:5)' : 'Adjust & Crop Photo';
+            aspectPicker.classList.toggle('hidden', !isChatPhoto);
+            aspectPicker.classList.toggle('grid', isChatPhoto);
+
             const img = document.getElementById('crop-image-el');
             img.src = dataUrl;
             document.getElementById('crop-zoom-slider').value = 1;
             document.getElementById('crop-zoom-val').textContent = '100%';
+            syncCropStageShape();
             applyCropTransform();
 
             const modal = document.getElementById('cropper-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function setCropAspect(aspectMode) {
+            cropState.aspect = aspectMode;
+            cropState.posX = 0;
+            cropState.posY = 0;
+            syncCropStageShape();
+            applyCropTransform();
+        }
+
+        function syncCropStageShape() {
+            const stage = document.getElementById('crop-stage');
+            const sqBtn = document.getElementById('crop-ratio-square');
+            const p45Btn = document.getElementById('crop-ratio-45');
+
+            if (cropState.aspect === 'circle') {
+                stage.style.width = '224px';
+                stage.style.height = '224px';
+                stage.classList.remove('rounded-2xl');
+                stage.classList.add('rounded-full');
+            } else if (cropState.aspect === '4:5') {
+                stage.style.width = '200px';
+                stage.style.height = '250px';
+                stage.classList.remove('rounded-full');
+                stage.classList.add('rounded-2xl');
+            } else {
+                stage.style.width = '224px';
+                stage.style.height = '224px';
+                stage.classList.remove('rounded-full');
+                stage.classList.add('rounded-2xl');
+            }
+
+            if (sqBtn && p45Btn) {
+                if (cropState.aspect === '4:5') {
+                    p45Btn.className = 'py-1.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black cursor-pointer';
+                    sqBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-semibold bg-[#262626] text-neutral-300 border border-white/10 cursor-pointer';
+                } else {
+                    sqBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black cursor-pointer';
+                    p45Btn.className = 'py-1.5 px-3 rounded-xl text-xs font-semibold bg-[#262626] text-neutral-300 border border-white/10 cursor-pointer';
+                }
+            }
         }
 
         function closeCropperModal() {
@@ -1600,26 +1601,32 @@
             const img = document.getElementById('crop-image-el');
             if (!img.src) return;
 
+            const isPortrait45 = cropState.aspect === '4:5';
+            const outW = isPortrait45 ? 480 : 480;
+            const outH = isPortrait45 ? 600 : 480;
+
             const canvas = document.createElement('canvas');
-            const size = 320;
-            canvas.width = size;
-            canvas.height = size;
+            canvas.width = outW;
+            canvas.height = outH;
             const ctx = canvas.getContext('2d');
 
             ctx.fillStyle = '#181818';
-            ctx.fillRect(0, 0, size, size);
+            ctx.fillRect(0, 0, outW, outH);
 
-            const stageSize = 224;
-            const ratio = size / stageSize;
+            const stageEl = document.getElementById('crop-stage');
+            const stageW = stageEl.clientWidth || 224;
+            const stageH = stageEl.clientHeight || 224;
+            const ratioX = outW / stageW;
+            const ratioY = outH / stageH;
 
             ctx.save();
-            ctx.translate(size / 2 + cropState.posX * ratio, size / 2 + cropState.posY * ratio);
+            ctx.translate(outW / 2 + cropState.posX * ratioX, outH / 2 + cropState.posY * ratioY);
             ctx.rotate((cropState.rotation * Math.PI) / 180);
             ctx.scale(cropState.scale, cropState.scale);
 
-            const natW = img.naturalWidth || 224;
-            const natH = img.naturalHeight || 224;
-            const fitScale = Math.max(stageSize / natW, stageSize / natH) * ratio;
+            const natW = img.naturalWidth || stageW;
+            const natH = img.naturalHeight || stageH;
+            const fitScale = Math.max(outW / natW, outH / natH);
             const drawW = natW * fitScale;
             const drawH = natH * fitScale;
 
@@ -1627,6 +1634,16 @@
             ctx.restore();
 
             const croppedUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+            if (cropTargetRole === 'chat-photo') {
+                pendingChatImageDataUrl = croppedUrl;
+                document.getElementById('chat-image-preview-img').src = croppedUrl;
+                document.getElementById('chat-image-preview-box').classList.remove('hidden');
+                closeCropperModal();
+                showToast(`Cropped photo (${isPortrait45 ? '4:5' : '1:1'})`);
+                return;
+            }
+
             if (cropTargetRole === 'me') {
                 state.yourAvatarDataUrl = croppedUrl;
             } else {
@@ -1718,13 +1735,12 @@
         function handleChatImageSelected(event) {
             const file = event.target.files[0];
             if (!file) return;
+            cropTargetRole = 'chat-photo';
             document.getElementById('chat-image-filename').textContent = file.name;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                const cleanUrl = await normalizeImageToDataUrl(e.target.result);
-                pendingChatImageDataUrl = cleanUrl;
-                document.getElementById('chat-image-preview-img').src = cleanUrl;
-                document.getElementById('chat-image-preview-box').classList.remove('hidden');
+                const cleanUrl = await normalizeImageToDataUrl(e.target.result, 1200);
+                openCropperWithImage(cleanUrl, 'square');
             };
             reader.readAsDataURL(file);
             event.target.value = '';
