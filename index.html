@@ -337,18 +337,18 @@
                     <label class="block text-xs font-medium text-neutral-300 mb-1.5">Send Message As</label>
                     <div class="grid grid-cols-2 gap-2">
                         <button id="sender-me-btn" onclick="setSender('me')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-2 transition-all cursor-pointer">
-                            <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
-                            <span>You (Right • Green)</span>
-                        </button>
-                        <button id="sender-them-btn" onclick="setSender('them')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer">
-                            <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
-                            <span id="sender-them-label">Partner (Left • Dark)</span>
-                        </button>
-                    </div>
-                </div>
-
+                <!-- Text Message Box -->
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <label class="text-xs font-semibold text-white">Send Text Message</label>
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-white">Send Text Message</label>
+                    </div>
+                    <div id="reply-composer-banner" class="hidden px-3 py-2 rounded-xl bg-[#202020] border-l-2 border-spotify-green flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p id="reply-composer-target-author" class="text-[10px] font-bold text-spotify-green truncate">Replying to...</p>
+                            <p id="reply-composer-target-snippet" class="text-[11px] text-neutral-300 truncate mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="clearReplyTarget()" class="text-neutral-400 hover:text-white text-xs px-1 cursor-pointer" title="Cancel reply">×</button>
+                    </div>
                     <textarea id="chat-text-input" rows="3" placeholder="Write a message..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green resize-none"></textarea>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
@@ -828,6 +828,7 @@
         let characterVault = [];
         let pendingChatImageDataUrl = '';
         let activeModalMessageId = null;
+        let replyingToMessageId = null;
         let cropTargetRole = 'partner';
         let activeMenuTab = 'photos';
         let cropState = {
@@ -1788,6 +1789,72 @@
             if (save) persistState();
         }
 
+        function startReplyToMessage(msgId) {
+            const target = (state.messages || []).find(m => m.id === msgId);
+            if (!target) return;
+
+            replyingToMessageId = msgId;
+            switchTab('chat');
+
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+            const targetSenderName = target.sender === 'me' ? yourDisplay : partnerDisplay;
+
+            let snippet = '';
+            if (target.unsent) {
+                snippet = 'Unsent message';
+            } else if (target.type === 'text') {
+                snippet = target.text || '';
+            } else if (target.type === 'image') {
+                snippet = target.caption ? `Photo: ${target.caption}` : 'Photo';
+            } else if (target.type === 'spotify') {
+                snippet = target.title ? `Spotify: ${target.title}` : 'Spotify card';
+            }
+
+            const banner = document.getElementById('reply-composer-banner');
+            document.getElementById('reply-composer-target-author').textContent = `Replying to ${targetSenderName}`;
+            document.getElementById('reply-composer-target-snippet').textContent = snippet;
+            banner.classList.remove('hidden');
+            document.getElementById('chat-text-input').focus();
+            showToast(`Replying to ${targetSenderName}`);
+        }
+
+        function clearReplyTarget() {
+            replyingToMessageId = null;
+            const banner = document.getElementById('reply-composer-banner');
+            if (banner) banner.classList.add('hidden');
+            document.getElementById('reply-composer-target-author').textContent = '';
+            document.getElementById('reply-composer-target-snippet').textContent = '';
+        }
+
+        function buildReplySnapshot(msgId) {
+            if (!msgId) return null;
+            const target = (state.messages || []).find(m => m.id === msgId);
+            if (!target) return null;
+
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+            const authorName = target.sender === 'me' ? yourDisplay : partnerDisplay;
+
+            let previewText = '';
+            if (target.unsent) {
+                previewText = 'Unsent message';
+            } else if (target.type === 'text') {
+                previewText = target.text || '';
+            } else if (target.type === 'image') {
+                previewText = target.caption ? `Photo • ${target.caption}` : 'Photo';
+            } else if (target.type === 'spotify') {
+                previewText = target.title ? `♪ ${target.title}` : 'Spotify share';
+            }
+
+            return {
+                messageId: target.id,
+                sender: target.sender,
+                authorName,
+                text: previewText
+            };
+        }
+
         function sendTextMessage() {
             const input = document.getElementById('chat-text-input');
             const text = input.value.trim();
@@ -1800,11 +1867,13 @@
             const receiptVal = state.currentSender === 'me'
                 ? document.getElementById('message-receipt-select').value
                 : '';
+            const replyData = buildReplySnapshot(replyingToMessageId);
 
             state.messages.push({
                 id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                 type: 'text',
                 sender: state.currentSender,
+                replyTo: replyData,
                 text,
                 time: timeVal,
                 receipt: receiptVal,
@@ -1813,6 +1882,7 @@
             });
 
             input.value = '';
+            clearReplyTarget();
             persistState();
             renderMessages();
         }
@@ -2110,6 +2180,16 @@
                 const quickActions = document.createElement('div');
                 quickActions.className = `msg-quick-actions flex items-center gap-1 self-center shrink-0 ${isMe ? 'order-first' : 'order-last'}`;
 
+                const replyQuickBtn = document.createElement('button');
+                replyQuickBtn.type = 'button';
+                replyQuickBtn.title = 'Reply to message';
+                replyQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-spotify-green/20 text-[10px] text-spotify-green border border-white/10 cursor-pointer';
+                replyQuickBtn.textContent = 'Reply';
+                replyQuickBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    startReplyToMessage(msg.id);
+                };
+
                 const editQuickBtn = document.createElement('button');
                 editQuickBtn.type = 'button';
                 editQuickBtn.title = 'Edit / Unsend';
@@ -2130,6 +2210,7 @@
                     deleteMessageById(msg.id);
                 };
 
+                quickActions.appendChild(replyQuickBtn);
                 quickActions.appendChild(editQuickBtn);
                 quickActions.appendChild(delQuickBtn);
                 row.appendChild(quickActions);
@@ -2137,6 +2218,20 @@
                 const bubbleCol = document.createElement('div');
                 bubbleCol.className = `flex flex-col max-w-[78%] min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
                 bubbleCol.onclick = () => openMessageModal(msg.id);
+
+                if (msg.replyTo && !msg.unsent) {
+                    const replyBox = document.createElement('div');
+                    const yourDisplay = (state.yourName || '').trim() || 'You';
+                    const replyAuthor = msg.replyTo.sender === 'me' ? yourDisplay : partnerDisplay;
+                    replyBox.className = `mb-1 px-2.5 py-1.5 rounded-xl bg-[#1c1c1c] border-l-2 ${
+                        msg.replyTo.sender === 'me' ? 'border-spotify-green' : 'border-neutral-400'
+                    } max-w-full`;
+                    replyBox.innerHTML = `
+                        <p class="text-[10px] font-semibold text-neutral-300 truncate">${escapeHtml(replyAuthor)}</p>
+                        <p class="text-[11px] text-neutral-400 truncate">${escapeHtml(msg.replyTo.text || '')}</p>
+                    `;
+                    bubbleCol.appendChild(replyBox);
+                }
 
                 if (msg.unsent) {
                     const unsentBubble = document.createElement('div');
@@ -2174,6 +2269,25 @@
                         imgFrame.appendChild(cap);
                     }
                     imgCard.appendChild(imgFrame);
+
+                    const photoSaveChip = document.createElement('button');
+                    photoSaveChip.type = 'button';
+                    photoSaveChip.title = 'Save photo';
+                    photoSaveChip.className = 'msg-quick-actions mt-1.5 px-2.5 py-1 rounded-full bg-[#242424] hover:bg-[#2e2e2e] border border-white/15 text-[10px] font-semibold text-white inline-flex items-center gap-1 cursor-pointer';
+                    photoSaveChip.innerHTML = `
+                        <svg class="w-3 h-3 text-spotify-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" x2="12" y1="15" y2="3"/>
+                        </svg>
+                        <span>Save</span>
+                    `;
+                    photoSaveChip.onclick = (e) => {
+                        e.stopPropagation();
+                        saveSinglePhotoMockup(msg, 1);
+                    };
+                    imgCard.appendChild(photoSaveChip);
+
                     bubbleCol.appendChild(imgCard);
                 } else if (msg.type === 'spotify') {
                     const card = document.createElement('div');
