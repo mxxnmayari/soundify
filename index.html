@@ -1581,10 +1581,15 @@
             aspectPicker.classList.toggle('grid', isChatPhoto);
 
             const img = document.getElementById('crop-image-el');
+            img.onload = () => {
+                fitCropImageToStage();
+                applyCropTransform();
+            };
             img.src = dataUrl;
             document.getElementById('crop-zoom-slider').value = 1;
             document.getElementById('crop-zoom-val').textContent = '100%';
             syncCropStageShape();
+            fitCropImageToStage();
             applyCropTransform();
 
             const modal = document.getElementById('cropper-modal');
@@ -1592,11 +1597,37 @@
             modal.classList.add('flex');
         }
 
+        function fitCropImageToStage() {
+            const img = document.getElementById('crop-image-el');
+            const stage = document.getElementById('crop-stage');
+            if (!img || !stage) return;
+
+            const stageW = stage.clientWidth || (cropState.aspect === '4:5' ? 200 : 224);
+            const stageH = stage.clientHeight || (cropState.aspect === '4:5' ? 250 : 224);
+            const natW = img.naturalWidth || stageW;
+            const natH = img.naturalHeight || stageH;
+
+            if (!natW || !natH) {
+                img.style.width = `${stageW}px`;
+                img.style.height = `${stageH}px`;
+                return;
+            }
+
+            const isRotated90 = Math.abs(cropState.rotation % 180) === 90;
+            const effW = isRotated90 ? natH : natW;
+            const effH = isRotated90 ? natW : natH;
+            const fitScale = Math.max(stageW / effW, stageH / effH);
+
+            img.style.width = `${Math.round(natW * fitScale)}px`;
+            img.style.height = `${Math.round(natH * fitScale)}px`;
+        }
+
         function setCropAspect(aspectMode) {
             cropState.aspect = aspectMode;
             cropState.posX = 0;
             cropState.posY = 0;
             syncCropStageShape();
+            fitCropImageToStage();
             applyCropTransform();
         }
 
@@ -1647,6 +1678,7 @@
 
         function rotateCropImage(deg) {
             cropState.rotation = (cropState.rotation + deg) % 360;
+            fitCropImageToStage();
             applyCropTransform();
         }
 
