@@ -770,6 +770,30 @@
         Saved
     </div>
 
+    <!-- Mockup Preview Modal -->
+    <div id="mockup-preview-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-md w-full p-5 flex flex-col gap-4 shadow-2xl max-h-[90vh]">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-white">Mockup Image Preview</h3>
+                    <p id="preview-images-status" class="text-[11px] text-spotify-green">Checking pictures...</p>
+                </div>
+                <button onclick="closeMockupPreviewModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-[#101010] rounded-2xl p-3 border border-white/[0.06] flex justify-center items-start">
+                <img id="mockup-preview-img" src="" alt="Rendered mockup preview" class="w-full max-w-[340px] rounded-2xl shadow-lg block">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeMockupPreviewModal()" class="py-2.5 rounded-xl bg-[#242424] hover:bg-[#2e2e2e] text-xs font-semibold text-neutral-300 cursor-pointer">Back to Edit</button>
+                <button id="confirm-save-preview-btn" type="button" onclick="confirmSaveRenderedMockup()" class="py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-xs font-semibold text-black cursor-pointer">Save / Send Image</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY = 'spotify_dm_studio_state_v1';
         const VAULT_STORAGE_KEY = 'spotify_dm_studio_vault_v1';
@@ -2814,17 +2838,68 @@
                         return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
                     }
                     return new Promise((resolve) => {
+                        const timer = setTimeout(resolve, 2500);
                         img.addEventListener('load', () => {
+                            clearTimeout(timer);
                             if (img.decode) {
                                 img.decode().catch(() => {}).finally(resolve);
                             } else {
                                 resolve();
                             }
                         }, { once: true });
-                        img.addEventListener('error', resolve, { once: true });
+                        img.addEventListener('error', () => {
+                            clearTimeout(timer);
+                            resolve();
+                        }, { once: true });
                     });
                 })
             );
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+
+        let pendingRenderedMockupDataUrl = '';
+        let pendingRenderedMockupFilename = '';
+
+        function closeMockupPreviewModal() {
+            const modal = document.getElementById('mockup-preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmSaveRenderedMockup() {
+            if (!pendingRenderedMockupDataUrl) return;
+            const confirmBtn = document.getElementById('confirm-save-preview-btn');
+            const origLabel = confirmBtn.textContent;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Saving...';
+
+            try {
+                const res = await fetch(pendingRenderedMockupDataUrl);
+                const blob = await res.blob();
+                const fileName = pendingRenderedMockupFilename || `spotify-dm-mockup-${Date.now()}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: fileName
+                    });
+                    showToast('Ready to save to album');
+                } else {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = pendingRenderedMockupDataUrl;
+                    link.click();
+                    showToast('Mockup image saved');
+                }
+                closeMockupPreviewModal();
+            } catch (err) {
+                console.error('Save preview error:', err);
+                showToast('Could not save image');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = origLabel;
+            }
         }
 
         async function saveMockupAsImage() {
@@ -2833,7 +2908,7 @@
             const origHtml = btn.innerHTML;
 
             btn.disabled = true;
-            btn.innerHTML = '<span>Saving...</span>';
+            btn.innerHTML = '<span>Rendering...</span>';
             target.classList.add('exporting');
 
             try {
@@ -2861,28 +2936,26 @@
 
                 target.classList.remove('exporting');
 
-                const res = await fetch(dataUrl);
-                const blob = await res.blob();
-                const fileName = `spotify-dm-mockup-${Date.now()}.png`;
-                const file = new File([blob], fileName, { type: 'image/png' });
+                pendingRenderedMockupDataUrl = dataUrl;
+                pendingRenderedMockupFilename = `spotify-dm-mockup-${Date.now()}.png`;
 
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: fileName
-                    });
-                    showToast('Ready to save to album');
-                } else {
-                    const link = document.createElement('a');
-                    link.download = fileName;
-                    link.href = dataUrl;
-                    link.click();
-                    showToast('Mockup image saved');
-                }
+                const totalImgs = target.querySelectorAll('img').length;
+                const statusEl = document.getElementById('preview-images-status');
+                statusEl.textContent = totalImgs > 0
+                    ? `All ${totalImgs} picture(s) checked & ready`
+                    : 'Mockup rendered & ready';
+
+                const previewImg = document.getElementById('mockup-preview-img');
+                previewImg.src = dataUrl;
+
+                const modal = document.getElementById('mockup-preview-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
             } catch (err) {
                 target.classList.remove('exporting');
                 console.error('Export error:', err);
-                showToast('Could not export image');
+                showToast('Could not render preview');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
