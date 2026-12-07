@@ -909,25 +909,6 @@ Paste lyrics to see the full preview.</div>
     <script>
         const STORAGE_KEY = 'spotify_dm_studio_state_v1';
         const VAULT_STORAGE_KEY = 'spotify_dm_studio_vault_v1';
-        const LYRICS_STORAGE_KEY = 'spotify_dm_studio_lyrics_v1';
-
-        const defaultLyricsState = {
-            spotifyUrl: '',
-            title: '',
-            artist: '',
-            album: '',
-            coverUrl: '',
-            lyricsText: '',
-            layout: 'spotify',
-            font: 'Inter, Arial, sans-serif',
-            bgColor: '#7c151c',
-            textColor: '#ffffff',
-            accentColor: '#ffffff',
-            radius: '24',
-            size: '32',
-            align: 'left',
-            lineHeight: '1.15'
-        };
 
         const defaultState = {
             recipientName: '',
@@ -956,7 +937,26 @@ Paste lyrics to see the full preview.</div>
         };
 
         let state = JSON.parse(JSON.stringify(defaultState));
-        let lyricsState = { ...defaultLyricsState };
+        let characterVault = [];
+        let pendingChatImageDataUrl = '';
+        let activeModalMessageId = null;
+        let cropTargetRole = 'partner';
+        let activeMenuTab = 'photos';
+        let currentActiveTab = 'profile';
+        let cropState = {
+            imgSrc: '',
+            aspect: 'circle',
+            scale: 1,
+            rotation: 0,
+            posX: 0,
+            posY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
             toast.textContent = msg;
             toast.classList.remove('opacity-0');
             toast.classList.add('opacity-100');
@@ -992,75 +992,234 @@ Paste lyrics to see the full preview.</div>
             }
         }
 
-        function readLyricsFormValues() {
-            const getVal = (id, fallback) => {
-                const el = document.getElementById(id);
-                return el ? el.value : fallback;
-            };
-            return {
-                spotifyUrl: getVal('lyrics-spotify-url', ''),
-                title: getVal('lyrics-song-title', ''),
-                artist: getVal('lyrics-song-artist', ''),
-                album: getVal('lyrics-song-album', ''),
-                coverUrl: getVal('lyrics-cover-url', ''),
-                lyricsText: getVal('lyrics-text-input', ''),
-                layout: getVal('lyrics-layout', defaultLyricsState.layout),
-                font: getVal('lyrics-font', defaultLyricsState.font),
-                bgColor: getVal('lyrics-bg-color', defaultLyricsState.bgColor),
-                textColor: getVal('lyrics-text-color', defaultLyricsState.textColor),
-                accentColor: getVal('lyrics-accent-color', defaultLyricsState.accentColor),
-                radius: String(getVal('lyrics-radius', defaultLyricsState.radius)),
-                size: String(getVal('lyrics-size', defaultLyricsState.size)),
-                align: getVal('lyrics-align', defaultLyricsState.align),
-                lineHeight: String(getVal('lyrics-line-height', defaultLyricsState.lineHeight))
-            };
+        function updateVaultBadge() {
+            const badge = document.getElementById('vault-count-badge');
+            if (badge) badge.textContent = String(characterVault.length);
         }
 
-        function persistLyricsState() {
-            lyricsState = { ...defaultLyricsState, ...readLyricsFormValues() };
-            try {
-                localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify(lyricsState));
-            } catch (e) {
-                console.warn('Lyrics storage quota warning:', e);
-            }
+        function cloneCharacterSnapshot(srcState) {
+            return JSON.parse(JSON.stringify({
+                recipientName: srcState.recipientName || '',
+                yourName: srcState.yourName || 'You',
+                avatarDataUrl: srcState.avatarDataUrl || '',
+                yourAvatarDataUrl: srcState.yourAvatarDataUrl || '',
+                isOnline: srcState.isOnline !== false,
+                offlineSubtext: srcState.offlineSubtext || 'Offline',
+                isBlocked: !!srcState.isBlocked,
+                showBottomBar: srcState.showBottomBar !== false,
+                nowPlayingEnabled: srcState.nowPlayingEnabled !== false,
+                nowPlayingSong: srcState.nowPlayingSong || '',
+                nowPlayingArtist: srcState.nowPlayingArtist || '',
+                sharedPlaylistEnabled: srcState.sharedPlaylistEnabled !== false,
+                playlistName: srcState.playlistName || '',
+                playlistNote: srcState.playlistNote || '',
+                playlistCoverUrl: srcState.playlistCoverUrl || '',
+                savedPlaylists: Array.isArray(srcState.savedPlaylists) ? srcState.savedPlaylists : [],
+                stackedPlaylistIds: Array.isArray(srcState.stackedPlaylistIds) ? srcState.stackedPlaylistIds : [],
+                activePlaylistId: srcState.activePlaylistId || null,
+                characterAlbums: Array.isArray(srcState.characterAlbums) ? srcState.characterAlbums : [],
+                chatDate: srcState.chatDate !== undefined ? srcState.chatDate : 'Today',
+                currentSender: srcState.currentSender || 'me',
+                pendingTrackCoverUrl: '',
+                messages: Array.isArray(srcState.messages) ? srcState.messages : []
+            }));
         }
 
-        function loadLyricsState() {
+        function loadSavedState() {
             try {
-                const raw = localStorage.getItem(LYRICS_STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        lyricsState = { ...defaultLyricsState, ...parsed };
+                    state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+                }
+            } catch (e) {
+                console.warn('Failed to load state:', e);
+            }
+
+            try {
+                const vaultRaw = localStorage.getItem(VAULT_STORAGE_KEY);
+                if (vaultRaw) {
+                    const parsedVault = JSON.parse(vaultRaw);
+                    if (Array.isArray(parsedVault)) {
+                        characterVault = parsedVault;
                     }
                 }
             } catch (e) {
-                console.warn('Failed to load lyrics state:', e);
+                console.warn('Failed to load vault:', e);
             }
 
-            const fieldMap = {
-                'lyrics-spotify-url': lyricsState.spotifyUrl,
-                'lyrics-song-title': lyricsState.title,
-                'lyrics-song-artist': lyricsState.artist,
-                'lyrics-song-album': lyricsState.album,
-                'lyrics-cover-url': lyricsState.coverUrl,
-                'lyrics-text-input': lyricsState.lyricsText,
-                'lyrics-layout': lyricsState.layout,
-                'lyrics-font': lyricsState.font,
-                'lyrics-bg-color': lyricsState.bgColor,
-                'lyrics-text-color': lyricsState.textColor,
-                'lyrics-accent-color': lyricsState.accentColor,
-                'lyrics-radius': lyricsState.radius,
-                'lyrics-size': lyricsState.size,
-                'lyrics-align': lyricsState.align,
-                'lyrics-line-height': lyricsState.lineHeight
+            updateVaultBadge();
+            syncInputsFromState();
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('recipient-name-input').value = state.recipientName || '';
+            document.getElementById('your-name-input').value = state.yourName || 'You';
+            document.getElementById('chat-date-input').value = state.chatDate !== undefined ? state.chatDate : 'Today';
+            document.getElementById('toggle-online-status').checked = state.isOnline !== false;
+            document.getElementById('offline-subtext-input').value = state.offlineSubtext || 'Offline';
+            document.getElementById('offline-subtext-wrap').classList.toggle('hidden', state.isOnline !== false);
+
+            document.getElementById('toggle-now-playing').checked = state.nowPlayingEnabled !== false;
+            document.getElementById('now-playing-song').value = state.nowPlayingSong || '';
+            document.getElementById('now-playing-artist').value = state.nowPlayingArtist || '';
+            document.getElementById('now-playing-fields').classList.toggle('opacity-40', state.nowPlayingEnabled === false);
+            document.getElementById('now-playing-fields').classList.toggle('pointer-events-none', state.nowPlayingEnabled === false);
+
+            document.getElementById('toggle-shared-playlist').checked = state.sharedPlaylistEnabled !== false;
+            document.getElementById('playlist-name-input').value = state.playlistName || '';
+            document.getElementById('playlist-note-input').value = state.playlistNote || '';
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', state.sharedPlaylistEnabled === false);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', state.sharedPlaylistEnabled === false);
+
+            document.getElementById('toggle-bottom-bar').checked = state.showBottomBar !== false;
+            document.getElementById('toggle-blocked-user').checked = !!state.isBlocked;
+
+            setSender(state.currentSender || 'me', false);
+        }
+
+        function switchTab(tabName) {
+            currentActiveTab = tabName;
+            const tabs = ['profile', 'chat', 'music', 'lyrics'];
+            tabs.forEach((t) => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                const active = t === tabName;
+                panel.classList.toggle('hidden', !active);
+                if (active) {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer';
+                } else {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+            const chatPreview = document.getElementById('mockup-capture-target');
+            const lyricsPreview = document.getElementById('lyrics-preview-wrap');
+            const previewHint = chatPreview.parentElement.querySelector(':scope > div:first-child');
+            const showingLyrics = tabName === 'lyrics';
+            chatPreview.classList.toggle('hidden', showingLyrics);
+            lyricsPreview.classList.toggle('hidden', !showingLyrics);
+            if (previewHint) previewHint.classList.toggle('hidden', showingLyrics);
+            if (showingLyrics) updateLyricsPreview();
+            lucide.createIcons();
+        }
+
+        function openVaultModal() {
+            renderVaultList();
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeVaultModal() {
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCurrentToVault() {
+            const label = (state.recipientName || '').trim() || `Character ${characterVault.length + 1}`;
+            const snapshot = cloneCharacterSnapshot(state);
+            const existingIdx = characterVault.findIndex(item => item.label.toLowerCase() === label.toLowerCase());
+
+            const entry = {
+                id: existingIdx >= 0 ? characterVault[existingIdx].id : ('char-' + Date.now()),
+                label,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                data: snapshot
             };
 
-            Object.entries(fieldMap).forEach(([id, value]) => {
-                const el = document.getElementById(id);
-                if (el && value !== undefined && value !== null) {
-                    el.value = String(value);
-                }
+            if (existingIdx >= 0) {
+                characterVault[existingIdx] = entry;
+            } else {
+                characterVault.unshift(entry);
+            }
+
+            persistVault();
+            renderVaultList();
+            showToast(`Saved "${label}" to Vault`);
+        }
+
+        function loadCharacterFromVault(charId) {
+            const found = characterVault.find(item => item.id === charId);
+            if (!found || !found.data) return;
+
+            state = { ...JSON.parse(JSON.stringify(defaultState)), ...cloneCharacterSnapshot(found.data) };
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            showToast(`Switched to "${found.label}"`);
+        }
+
+        function createBlankCharacter() {
+            state = JSON.parse(JSON.stringify(defaultState));
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            switchTab('profile');
+            showToast('Started a fresh character');
+        }
+
+        function deleteCharacterFromVault(charId, event) {
+            if (event) event.stopPropagation();
+            characterVault = characterVault.filter(item => item.id !== charId);
+            persistVault();
+            renderVaultList();
+            showToast('Removed from Vault');
+        }
+
+        function renderVaultList() {
+            const container = document.getElementById('vault-characters-list');
+            container.innerHTML = '';
+
+            if (!characterVault.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-[#141414] border border-white/[0.06] text-xs text-neutral-400">
+                        No saved characters yet. Tap <span class="text-white font-semibold">Save Current</span> to store this character & chat in your vault.
+                    </div>
+                `;
+                return;
+            }
+
+            characterVault.forEach((entry) => {
+                const d = entry.data || {};
+                const initial = (d.recipientName || entry.label || '?').charAt(0).toUpperCase();
+                const msgCount = Array.isArray(d.messages) ? d.messages.length : 0;
+
+                const row = document.createElement('div');
+                row.onclick = () => loadCharacterFromVault(entry.id);
+                row.className = 'p-3 rounded-2xl bg-[#222222] hover:bg-[#2a2a2a] border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer transition-colors';
+
+                const avatarHtml = d.avatarDataUrl
+                    ? `<img src="${d.avatarDataUrl}" class="w-11 h-11 rounded-full object-cover">`
+                    : `<span class="text-sm font-bold text-neutral-200">${escapeHtml(initial)}</span>`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-full bg-[#303030] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${escapeHtml(entry.label)}</p>
+                            <p class="text-[11px] text-neutral-400 truncate">${msgCount} ${msgCount === 1 ? 'message' : 'messages'}${d.nowPlayingSong ? ' • ' + escapeHtml(d.nowPlayingSong) : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2.5 py-1 rounded-lg bg-spotify-green/15 text-spotify-green text-[11px] font-semibold">Load</span>
+                        <button type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/5 cursor-pointer" title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('button').onclick = (e) => deleteCharacterFromVault(entry.id, e);
+                container.appendChild(row);
             });
         }
 
@@ -2844,7 +3003,6 @@ Paste lyrics to see the full preview.</div>
         }
 
         function updateLyricsPreview() {
-            persistLyricsState();
             const val = id => document.getElementById(id)?.value ?? '';
             const card = document.getElementById('lyrics-preview-card');
             const inner = document.getElementById('lyrics-preview-inner');
@@ -2993,7 +3151,6 @@ Paste lyrics to see the full preview.</div>
 
                 const coverUrl=data.thumbnail_url || '';
                 if(coverUrl) document.getElementById('lyrics-cover-url').value=coverUrl;
-                persistLyricsState();
                 updateLyricsPreview();
                 status.textContent = resolvedArtist
                     ? 'Song title, artist, and cover art autofilled. You can still edit any field before saving.'
@@ -3006,7 +3163,6 @@ Paste lyrics to see the full preview.</div>
         function resetLyricsStyle() {
             const defaults={'lyrics-layout':'spotify','lyrics-font':'Inter, Arial, sans-serif','lyrics-bg-color':'#7c151c','lyrics-text-color':'#ffffff','lyrics-accent-color':'#ffffff','lyrics-radius':'24','lyrics-size':'32','lyrics-align':'left','lyrics-line-height':'1.15'};
             Object.entries(defaults).forEach(([id,v])=>document.getElementById(id).value=v);
-            persistLyricsState();
             updateLyricsPreview();
         }
 
@@ -3017,7 +3173,6 @@ Paste lyrics to see the full preview.</div>
 
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedState();
-            loadLyricsState();
             renderIdentity();
             renderSavedPlaylistsList();
             renderMessages();
