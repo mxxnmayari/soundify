@@ -95,107 +95,10 @@
             display: none !important;
         }
 
-        /* Message text and bubbles: keep every glyph inside the bubble on all screen sizes. */
         .chat-text-wrap {
-            display: block;
-            max-width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            overflow-wrap: break-word;
-            word-break: normal;
-            white-space: pre-wrap;
-            text-align: left;
-            line-height: 1.4;
-        }
-
-        #messages-list { width: 100%; min-width: 0; }
-        #messages-list > .message-row {
-            display: flex;
-            align-items: flex-end;
-            width: 100%;
-            min-width: 0;
-        }
-        .message-bubble-column {
-            flex: 0 1 auto;
-            width: auto;
-            max-width: min(78vw, 285px);
-            min-width: 0;
-        }
-        .message-bubble-column > .message-bubble {
-            display: block;
-            flex: 0 1 auto;
-            width: auto;
-            max-width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            padding: 10px 14px;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
-            word-break: normal;
-            text-align: left;
-            line-height: 1.4;
-        }
-        .message-bubble-column img { max-width: 100%; }
-
-        /* iMessage-style threaded reply: quoted message sits above the reply bubble. */
-        .reply-thread {
-            position: relative;
-            width: min(88%, 245px);
-            max-width: 100%;
-            padding-bottom: 13px;
-            margin-bottom: -3px;
-            box-sizing: border-box;
-        }
-        .reply-thread.is-me { align-self: flex-end; padding-right: 13px; }
-        .reply-thread.is-them { align-self: flex-start; padding-left: 13px; }
-        .reply-thread-quote {
-            border: 1px solid rgba(255,255,255,.23);
-            background: rgba(255,255,255,.055);
-            color: rgba(255,255,255,.78);
-            border-radius: 15px;
-            padding: 7px 10px;
-            min-width: 0;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-        .reply-thread-quote .reply-thread-author {
-            font-size: 9px;
-            line-height: 1.2;
-            font-weight: 700;
-            opacity: .72;
-            margin-bottom: 3px;
-        }
-        .reply-thread-quote .reply-thread-body {
-            font-size: 11px;
-            line-height: 1.3;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
             overflow-wrap: anywhere;
+            word-break: break-word;
             white-space: pre-wrap;
-        }
-        .reply-thread.is-me::after,
-        .reply-thread.is-them::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            width: 17px;
-            height: 17px;
-            border-bottom: 2px solid rgba(255,255,255,.28);
-        }
-        .reply-thread.is-me::after {
-            right: 0;
-            border-right: 2px solid rgba(255,255,255,.28);
-            border-bottom-right-radius: 13px;
-        }
-        .reply-thread.is-them::after {
-            left: 0;
-            border-left: 2px solid rgba(255,255,255,.28);
-            border-bottom-left-radius: 13px;
-        }
-        @media (max-width: 420px) {
-            .message-bubble-column { max-width: min(76vw, 285px); }
         }
 
         #crop-stage {
@@ -254,7 +157,7 @@
         <!-- Left Column: Customization Controls -->
         <section class="lg:col-span-6 w-full bg-[#161616] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col gap-5 shadow-xl">
             <!-- Navigation Tabs -->
-            <div class="grid grid-cols-4 gap-1 bg-[#101010] p-1.5 rounded-2xl border border-white/[0.06]">
+            <div class="grid grid-cols-5 gap-1 bg-[#101010] p-1.5 rounded-2xl border border-white/[0.06]">
                 <button id="tab-profile" onclick="switchTab('profile')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer">
                     <i data-lucide="user-round" class="w-3.5 h-3.5 shrink-0"></i>
                     <span class="truncate">Profile</span>
@@ -266,6 +169,9 @@
                 <button id="tab-music" onclick="switchTab('music')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
                     <i data-lucide="music" class="w-3.5 h-3.5 shrink-0"></i>
                     <span class="truncate">Song</span>
+                </button>
+                <button id="tab-lyrics" onclick="switchTab('lyrics')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
+                    <i data-lucide="audio-lines" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Lyrics</span>
                 </button>
                 <button id="tab-archive" onclick="switchTab('archive')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
                     <i data-lucide="folder-heart" class="w-3.5 h-3.5 shrink-0"></i>
@@ -446,15 +352,6 @@
 
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
                     <label class="text-xs font-semibold text-white">Send Text Message</label>
-                    <div id="reply-composer-preview" class="hidden rounded-xl border border-spotify-green/30 bg-[#202820] px-3 py-2">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <p id="reply-composer-author" class="text-[10px] font-bold text-spotify-green mb-0.5">Replying to</p>
-                                <p id="reply-composer-text" class="text-xs text-neutral-300 truncate"></p>
-                            </div>
-                            <button type="button" onclick="clearReplyTarget()" class="text-neutral-400 hover:text-white text-lg leading-none" aria-label="Cancel reply">×</button>
-                        </div>
-                    </div>
                     <textarea id="chat-text-input" rows="3" placeholder="Write a message..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green resize-none"></textarea>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
@@ -557,6 +454,31 @@
                 </div>
             </div>
 
+            <!-- TAB 5: LYRICS GENERATOR -->
+            <div id="panel-lyrics" class="hidden flex flex-col gap-4">
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <div><p class="text-xs font-bold text-white">Spotify Lyrics Generator</p><p class="text-[11px] text-neutral-400 mt-1">Paste a Spotify song link, add the lyrics, then customize the lyrics screen.</p></div>
+                    <label class="text-[10px] font-medium text-neutral-400">Spotify song link</label>
+                    <div class="flex gap-2"><input id="lyrics-spotify-url" type="url" placeholder="https://open.spotify.com/track/..." class="min-w-0 flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"><button onclick="fetchSpotifyLyricsInfo()" class="px-3 py-2 rounded-xl bg-spotify-green text-black text-xs font-semibold shrink-0">Get song</button></div>
+                    <p id="lyrics-fetch-status" class="text-[10px] text-neutral-500">Paste a Spotify track URL. Song title and cover art will be fetched when Spotify makes them available.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div><label class="block text-[10px] text-neutral-400 mb-1">Song title</label><input id="lyrics-song-title" placeholder="Song title" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
+                        <div><label class="block text-[10px] text-neutral-400 mb-1">Artist</label><input id="lyrics-song-artist" placeholder="Artist name" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
+                        <div><label class="block text-[10px] text-neutral-400 mb-1">Album</label><input id="lyrics-song-album" placeholder="Album name (enter if not returned)" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
+                        <div><label class="block text-[10px] text-neutral-400 mb-1">Cover image URL</label><input id="lyrics-cover-url" placeholder="Auto-filled from Spotify" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
+                    </div>
+                    <div><label class="block text-[10px] text-neutral-400 mb-1">Lyrics (paste from Google)</label><textarea id="lyrics-text-input" rows="9" placeholder="Paste the lyrics here...&#10;&#10;Line breaks are preserved and preview height adjusts automatically." oninput="updateLyricsPreview()" class="w-full resize-y bg-[#242424] border border-white/10 rounded-xl px-3 py-3 text-xs leading-6 text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"></textarea></div>
+                </div>
+                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                    <p class="text-xs font-bold text-white">Customize lyrics appearance</p>
+                    <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Layout</label><select id="lyrics-layout" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="spotify">Spotify dark</option><option value="karaoke">Karaoke focus</option><option value="minimal">Minimal</option><option value="card">Rounded card</option></select></div><div><label class="block text-[10px] text-neutral-400 mb-1">Font</label><select id="lyrics-font" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="Arial, sans-serif">Spotify / Arial</option><option value="Inter, sans-serif">Inter</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Monospace</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option></select></div></div>
+                    <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Background</label><input id="lyrics-bg-color" type="color" value="#242424" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div><div><label class="block text-[10px] text-neutral-400 mb-1">Text</label><input id="lyrics-text-color" type="color" value="#ffffff" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div><div><label class="block text-[10px] text-neutral-400 mb-1">Accent</label><input id="lyrics-accent-color" type="color" value="#1ed760" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label class="flex justify-between text-[10px] text-neutral-400 mb-1">Corner curve <b id="lyrics-radius-value">22px</b></label><input id="lyrics-radius" type="range" min="0" max="48" value="22" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760]"></div><div><label class="flex justify-between text-[10px] text-neutral-400 mb-1">Font size <b id="lyrics-size-value">22px</b></label><input id="lyrics-size" type="range" min="12" max="38" value="22" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760]"></div></div>
+                    <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Alignment</label><select id="lyrics-align" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="left">Left</option><option value="center">Center</option></select></div><div><label class="block text-[10px] text-neutral-400 mb-1">Line spacing</label><select id="lyrics-line-height" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="1.35">Tight</option><option value="1.6" selected>Normal</option><option value="1.9">Relaxed</option><option value="2.2">Wide</option></select></div></div>
+                    <div class="flex gap-2"><button onclick="resetLyricsStyle()" class="px-3 py-2 rounded-xl bg-[#292929] border border-white/10 text-xs text-neutral-200">Reset</button><button onclick="saveLyricsImage()" class="flex-1 px-3 py-2 rounded-xl bg-spotify-green text-black text-xs font-bold">Save preview as image</button></div>
+                </div>
+            </div>
+
             <!-- TAB 4: 3-DOTS ARCHIVE, PLAYLIST NOTES & ALBUMS CUSTOMIZER -->
             <div id="panel-archive" class="hidden flex flex-col gap-4">
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
@@ -589,6 +511,13 @@
             <div class="w-full max-w-[390px] flex items-center justify-between text-[11px] text-neutral-400 mb-2.5 px-1">
                 <span>Tap any bubble to edit, unsend, react, or delete</span>
                 <span class="text-spotify-green font-medium">Auto-Height</span>
+            </div>
+
+            <div id="lyrics-preview-wrap" class="hidden w-full max-w-[390px] flex flex-col gap-2">
+                <div class="flex items-center justify-between px-1 text-[11px] text-neutral-400"><span>Lyrics preview</span><span class="text-spotify-green">Auto-height</span></div>
+                <div id="lyrics-preview-card" class="w-full overflow-hidden shadow-2xl" style="background:#242424;color:#fff;border-radius:22px;font-family:Arial,sans-serif"><div id="lyrics-preview-inner" class="p-5 flex flex-col gap-4"><div class="flex items-center gap-3"><div id="lyrics-preview-cover" class="w-14 h-14 rounded-lg bg-white/10 shrink-0 overflow-hidden flex items-center justify-center text-xl">♫</div><div class="min-w-0"><div id="lyrics-preview-title" class="font-bold text-sm truncate">Song title</div><div id="lyrics-preview-artist" class="text-xs opacity-70 truncate mt-1">Artist</div><div id="lyrics-preview-album" class="text-[10px] opacity-50 truncate mt-1">Album</div></div></div><div id="lyrics-preview-divider" class="h-px bg-white/15"></div><div id="lyrics-preview-text" class="whitespace-pre-wrap break-words" style="font-size:22px;line-height:1.6;text-align:left">Your lyrics will appear here.
+
+Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class="text-[10px] font-semibold tracking-widest uppercase opacity-60">LYRICS</div></div></div>
             </div>
 
             <div id="mockup-capture-target" class="w-full max-w-[390px] bg-[#121212] text-white rounded-3xl overflow-hidden border border-white/[0.08] shadow-2xl flex flex-col">
@@ -746,14 +675,6 @@
                 <button onclick="closeMessageModal()" class="text-neutral-400 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-                <label for="modal-edit-sender" class="text-xs font-medium text-neutral-400">Message Sender</label>
-                <select id="modal-edit-sender" onchange="toggleModalReceiptForSender(this.value)" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-spotify-green">
-                    <option value="me">You (Right • Green)</option>
-                    <option value="them">Partner (Left • Dark)</option>
-                </select>
             </div>
 
             <div id="modal-edit-text-group" class="flex flex-col gap-2">
@@ -942,7 +863,6 @@
         let characterVault = [];
         let pendingChatImageDataUrl = '';
         let activeModalMessageId = null;
-        let pendingReplyToId = null;
         let cropTargetRole = 'partner';
         let activeMenuTab = 'photos';
         let cropState = {
@@ -1071,7 +991,8 @@
             document.getElementById('toggle-shared-playlist').checked = state.sharedPlaylistEnabled !== false;
             document.getElementById('playlist-name-input').value = state.playlistName || '';
             document.getElementById('playlist-note-input').value = state.playlistNote || '';
-            document.getElementById('playlist-edit-fields').classList.toggle('hidden', state.sharedPlaylistEnabled === false);
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', state.sharedPlaylistEnabled === false);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', state.sharedPlaylistEnabled === false);
 
             document.getElementById('toggle-bottom-bar').checked = state.showBottomBar !== false;
             document.getElementById('toggle-blocked-user').checked = !!state.isBlocked;
@@ -1080,7 +1001,7 @@
         }
 
         function switchTab(tabName) {
-            const tabs = ['profile', 'chat', 'music', 'archive'];
+            const tabs = ['profile', 'chat', 'music', 'archive', 'lyrics'];
             tabs.forEach((t) => {
                 const btn = document.getElementById(`tab-${t}`);
                 const panel = document.getElementById(`panel-${t}`);
@@ -1092,9 +1013,15 @@
                     btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer';
                 }
             });
-            if (tabName === 'archive') {
-                renderStudioArchiveTab();
-            }
+            if (tabName === 'archive') renderStudioArchiveTab();
+            const chatPreview = document.getElementById('mockup-capture-target');
+            const lyricsPreview = document.getElementById('lyrics-preview-wrap');
+            const previewHint = chatPreview.parentElement.querySelector(':scope > div:first-child');
+            const showingLyrics = tabName === 'lyrics';
+            chatPreview.classList.toggle('hidden', showingLyrics);
+            lyricsPreview.classList.toggle('hidden', !showingLyrics);
+            if (previewHint) previewHint.classList.toggle('hidden', showingLyrics);
+            if (showingLyrics) updateLyricsPreview();
             lucide.createIcons();
         }
 
@@ -1268,7 +1195,8 @@
 
         function toggleSharedPlaylist(enabled) {
             state.sharedPlaylistEnabled = enabled;
-            document.getElementById('playlist-edit-fields').classList.toggle('hidden', !enabled);
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', !enabled);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', !enabled);
             persistState();
             renderIdentity();
         }
@@ -1919,7 +1847,6 @@
                 type: 'text',
                 sender: state.currentSender,
                 text,
-                replyToId: pendingReplyToId || null,
                 time: timeVal,
                 receipt: receiptVal,
                 edited: false,
@@ -1927,7 +1854,6 @@
             });
 
             input.value = '';
-            clearReplyTarget();
             persistState();
             renderMessages();
         }
@@ -2199,50 +2125,6 @@
             renderMessages();
         }
 
-        function getMessageReplyLabel(msg) {
-            if (!msg) return 'Message unavailable';
-            if (msg.unsent) return 'This message was unsent';
-            if (msg.type === 'text') return String(msg.text || '').replace(/[ \t]+/g, ' ').replace(/\s+/g, ' ').trim();
-            if (msg.type === 'image') return msg.caption ? `Photo: ${msg.caption}` : 'Photo';
-            if (msg.type === 'spotify') return `${msg.mediaType === 'playlist' ? 'Playlist' : 'Track'}: ${msg.title || 'Spotify'}`;
-            return 'Message';
-        }
-
-        function createInlineReplyQuote(repliedMsg, replySender) {
-            const thread = document.createElement('div');
-            thread.className = `reply-thread ${replySender === 'me' ? 'is-me' : 'is-them'}`;
-            thread.title = 'Replying to this message';
-            const quote = document.createElement('div');
-            quote.className = 'reply-thread-quote';
-            const author = document.createElement('div');
-            author.className = 'reply-thread-author';
-            author.textContent = repliedMsg.sender === 'me'
-                ? ((state.yourName || '').trim() || 'You')
-                : ((state.recipientName || '').trim() || 'Partner');
-            const body = document.createElement('div');
-            body.className = 'reply-thread-body';
-            body.textContent = getMessageReplyLabel(repliedMsg);
-            quote.append(author, body);
-            thread.appendChild(quote);
-            return thread;
-        }
-
-        function setReplyTarget(messageId) {
-            const target = state.messages.find(item => item.id === messageId);
-            if (!target) return;
-            pendingReplyToId = messageId;
-            document.getElementById('reply-composer-author').textContent = `Replying to ${target.sender === 'me' ? ((state.yourName || '').trim() || 'You') : ((state.recipientName || '').trim() || 'Partner')}`;
-            document.getElementById('reply-composer-text').textContent = getMessageReplyLabel(target);
-            document.getElementById('reply-composer-preview').classList.remove('hidden');
-            document.getElementById('chat-text-input').focus();
-        }
-
-        function clearReplyTarget() {
-            pendingReplyToId = null;
-            document.getElementById('reply-composer-preview').classList.add('hidden');
-            document.getElementById('reply-composer-text').textContent = '';
-        }
-
         function renderMessages() {
             const list = document.getElementById('messages-list');
             list.innerHTML = '';
@@ -2253,7 +2135,7 @@
             state.messages.forEach((msg) => {
                 const isMe = msg.sender === 'me';
                 const row = document.createElement('div');
-                row.className = `message-row flex items-end gap-2 min-w-0 ${isMe ? 'justify-end' : 'justify-start'}`;
+                row.className = `flex items-end gap-2 min-w-0 ${isMe ? 'justify-end' : 'justify-start'}`;
 
                 if (!isMe) {
                     const av = document.createElement('div');
@@ -2268,16 +2150,6 @@
 
                 const quickActions = document.createElement('div');
                 quickActions.className = `msg-quick-actions flex items-center gap-1 self-center shrink-0 ${isMe ? 'order-first' : 'order-last'}`;
-
-                const replyQuickBtn = document.createElement('button');
-                replyQuickBtn.type = 'button';
-                replyQuickBtn.title = 'Reply to this specific message';
-                replyQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-[#2e2e2e] text-[10px] text-neutral-300 border border-white/10 cursor-pointer';
-                replyQuickBtn.textContent = 'Reply';
-                replyQuickBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    setReplyTarget(msg.id);
-                };
 
                 const editQuickBtn = document.createElement('button');
                 editQuickBtn.type = 'button';
@@ -2299,13 +2171,12 @@
                     deleteMessageById(msg.id);
                 };
 
-                quickActions.appendChild(replyQuickBtn);
                 quickActions.appendChild(editQuickBtn);
                 quickActions.appendChild(delQuickBtn);
                 row.appendChild(quickActions);
 
                 const bubbleCol = document.createElement('div');
-                bubbleCol.className = `message-bubble-column flex flex-col min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
+                bubbleCol.className = `flex flex-col max-w-[78%] min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
                 bubbleCol.onclick = () => openMessageModal(msg.id);
 
                 if (msg.unsent) {
@@ -2317,26 +2188,14 @@
                     bubbleCol.appendChild(unsentBubble);
                 } else if (msg.type === 'text') {
                     const bubble = document.createElement('div');
-                    bubble.className = `message-bubble px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.38] max-w-full chat-text-wrap ${
+                    bubble.className = `px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.38] max-w-full chat-text-wrap ${
                         isMe
                             ? 'bg-spotify-green text-black font-medium rounded-br-sm'
                             : 'bg-spotify-bubbleThem text-white rounded-bl-sm'
                     }`;
-                    const cleanMessageText = String(msg.text ?? '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
-                    if (msg.replyToId) {
-                        const repliedMsg = state.messages.find(item => item.id === msg.replyToId);
-                        if (repliedMsg) bubbleCol.appendChild(createInlineReplyQuote(repliedMsg, msg.sender));
-                    }
-                    const messageTextNode = document.createElement('div');
-                    messageTextNode.className = 'chat-text-wrap';
-                    messageTextNode.textContent = cleanMessageText;
-                    bubble.appendChild(messageTextNode);
+                    bubble.textContent = msg.text;
                     bubbleCol.appendChild(bubble);
                 } else if (msg.type === 'image') {
-                    if (msg.replyToId) {
-                        const repliedMsg = state.messages.find(item => item.id === msg.replyToId);
-                        if (repliedMsg) bubbleCol.appendChild(createInlineReplyQuote(repliedMsg, msg.sender));
-                    }
                     const imgCard = document.createElement('div');
                     imgCard.className = `relative overflow-visible rounded-2xl border border-white/10 max-w-full ${isMe ? 'bg-[#1e1e1e] rounded-br-sm' : 'bg-[#262626] rounded-bl-sm'}`;
 
@@ -2358,10 +2217,6 @@
                     imgCard.appendChild(imgFrame);
                     bubbleCol.appendChild(imgCard);
                 } else if (msg.type === 'spotify') {
-                    if (msg.replyToId) {
-                        const repliedMsg = state.messages.find(item => item.id === msg.replyToId);
-                        if (repliedMsg) bubbleCol.appendChild(createInlineReplyQuote(repliedMsg, msg.sender));
-                    }
                     const card = document.createElement('div');
                     card.className = `w-[245px] max-w-full rounded-2xl bg-[#202020] border border-white/10 p-2.5 flex items-center gap-3 ${
                         isMe ? 'rounded-br-sm' : 'rounded-bl-sm'
@@ -2459,7 +2314,6 @@
 
             timeInput.value = msg.time || '';
             receiptSelect.value = msg.receipt || '';
-            document.getElementById('modal-edit-sender').value = msg.sender === 'them' ? 'them' : 'me';
             receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
             unsendLabel.textContent = msg.unsent ? 'Restore Unsent Message' : 'Unsend Message';
 
@@ -2506,12 +2360,6 @@
             activeModalMessageId = null;
         }
 
-        function toggleModalReceiptForSender(sender) {
-            const msg = state.messages.find(m => m.id === activeModalMessageId);
-            const receiptGroup = document.getElementById('modal-receipt-group');
-            receiptGroup.classList.toggle('hidden', sender !== 'me' || !!(msg && msg.unsent));
-        }
-
         function saveEditedMessage() {
             const msg = state.messages.find(m => m.id === activeModalMessageId);
             if (!msg || msg.type !== 'text') return;
@@ -2525,10 +2373,9 @@
             msg.text = newText;
             msg.edited = document.getElementById('modal-edited-checkbox').checked;
             msg.time = document.getElementById('modal-edit-time').value.trim();
-            msg.sender = document.getElementById('modal-edit-sender').value;
-            msg.receipt = msg.sender === 'me'
-                ? document.getElementById('modal-edit-receipt').value
-                : '';
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
 
             persistState();
             renderMessages();
@@ -2541,10 +2388,9 @@
             if (!msg) return;
 
             msg.time = document.getElementById('modal-edit-time').value.trim();
-            msg.sender = document.getElementById('modal-edit-sender').value;
-            msg.receipt = msg.sender === 'me'
-                ? document.getElementById('modal-edit-receipt').value
-                : '';
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
             if (!msg.unsent) {
                 const reactionEnabled = document.getElementById('modal-reaction-enabled').checked;
                 const themEmoji = document.getElementById('modal-reaction-them-emoji').value.trim();
@@ -3190,11 +3036,87 @@
             }
         }
 
+        function updateLyricsPreview() {
+            const val = id => document.getElementById(id)?.value ?? '';
+            const card = document.getElementById('lyrics-preview-card');
+            const inner = document.getElementById('lyrics-preview-inner');
+            const layout = val('lyrics-layout') || 'spotify';
+            const bg = val('lyrics-bg-color') || '#242424';
+            const fg = val('lyrics-text-color') || '#ffffff';
+            const accent = val('lyrics-accent-color') || '#1ed760';
+            const radius = Number(val('lyrics-radius') || 22);
+            const size = Number(val('lyrics-size') || 22);
+            card.style.background = layout === 'minimal' ? 'transparent' : bg;
+            card.style.color = fg; card.style.borderRadius = radius + 'px';
+            card.style.fontFamily = val('lyrics-font') || 'Arial, sans-serif';
+            card.style.border = layout === 'card' ? `1px solid ${accent}88` : '1px solid rgba(255,255,255,.06)';
+            card.style.boxShadow = layout === 'karaoke' ? `inset 0 4px 0 ${accent}` : '0 20px 50px rgba(0,0,0,.3)';
+            inner.style.padding = layout === 'minimal' ? '12px 4px' : '20px';
+            document.getElementById('lyrics-preview-divider').classList.toggle('hidden', layout === 'minimal');
+            const text = document.getElementById('lyrics-preview-text');
+            text.textContent = val('lyrics-text-input').trim() || 'Your lyrics will appear here.\n\nPaste lyrics to see the full preview.';
+            text.style.fontSize = size + 'px'; text.style.lineHeight = val('lyrics-line-height') || '1.6';
+            text.style.textAlign = val('lyrics-align') || 'left'; text.style.fontWeight = layout === 'karaoke' ? '700' : '600';
+            document.getElementById('lyrics-preview-title').textContent = val('lyrics-song-title') || 'Song title';
+            document.getElementById('lyrics-preview-artist').textContent = val('lyrics-song-artist') || 'Artist';
+            document.getElementById('lyrics-preview-album').textContent = val('lyrics-song-album') || 'Album';
+            document.getElementById('lyrics-preview-footer').style.color = accent;
+            document.getElementById('lyrics-radius-value').textContent = radius + 'px';
+            document.getElementById('lyrics-size-value').textContent = size + 'px';
+            const cover = document.getElementById('lyrics-preview-cover');
+            const url = val('lyrics-cover-url').trim();
+            cover.replaceChildren();
+            if (url) { const img=document.createElement('img'); img.src=url; img.alt='Album cover'; img.className='w-full h-full object-cover'; img.onerror=()=>{cover.textContent='♫'}; cover.appendChild(img); }
+            else cover.textContent='♫';
+        }
+
+        async function fetchSpotifyLyricsInfo() {
+            const raw = document.getElementById('lyrics-spotify-url').value.trim();
+            const status = document.getElementById('lyrics-fetch-status');
+            let url;
+            try { url = new URL(raw); } catch { status.textContent='Paste a valid Spotify track link first.'; return; }
+            if (!/spotify\.com$/.test(url.hostname) || !url.pathname.match(/\/track\/[A-Za-z0-9]+/)) { status.textContent='Please use a Spotify song/track link (open.spotify.com/track/...).'; return; }
+            status.textContent='Getting song details from Spotify…';
+            try {
+                const endpoint='https://open.spotify.com/oembed?url='+encodeURIComponent(url.href);
+                const response=await fetch(endpoint);
+                if(!response.ok) throw new Error('Spotify metadata unavailable');
+                const data=await response.json();
+                const title=data.title || '';
+                const titleField=document.getElementById('lyrics-song-title');
+                const artistField=document.getElementById('lyrics-song-artist');
+                if(title) {
+                    // Spotify oEmbed titles commonly contain "Track - Artist"; keep the full title if no separator exists.
+                    const parts=title.split(/\s[-–—]\s/);
+                    if(parts.length>1) { if(!titleField.value.trim()) titleField.value=parts.slice(0,-1).join(' - '); if(!artistField.value.trim()) artistField.value=parts[parts.length-1]; }
+                    else if(!titleField.value.trim()) titleField.value=title;
+                }
+                const coverUrl=data.thumbnail_url || '';
+                if(coverUrl) document.getElementById('lyrics-cover-url').value=coverUrl;
+                updateLyricsPreview();
+                status.textContent='Song details and cover art loaded. Spotify oEmbed does not consistently expose album names, so fill in the album if it is blank.';
+            } catch(e) {
+                status.textContent='Spotify could not return metadata in this browser. You can still fill in the song details manually; try opening a public track link.';
+            }
+        }
+
+        function resetLyricsStyle() {
+            const defaults={'lyrics-layout':'spotify','lyrics-font':'Arial, sans-serif','lyrics-bg-color':'#242424','lyrics-text-color':'#ffffff','lyrics-accent-color':'#1ed760','lyrics-radius':'22','lyrics-size':'22','lyrics-align':'left','lyrics-line-height':'1.6'};
+            Object.entries(defaults).forEach(([id,v])=>document.getElementById(id).value=v);
+            updateLyricsPreview();
+        }
+
+        async function saveLyricsImage() {
+            try { const node=document.getElementById('lyrics-preview-card'); const data=await htmlToImage.toPng(node,{pixelRatio:2,cacheBust:true}); const a=document.createElement('a'); a.href=data; a.download='spotify-lyrics.png'; a.click(); }
+            catch(e) { showToast('Could not save lyrics image'); }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedState();
             renderIdentity();
             renderSavedPlaylistsList();
             renderMessages();
+            updateLyricsPreview();
             lucide.createIcons();
         });
     </script>
