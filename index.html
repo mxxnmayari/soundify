@@ -95,13 +95,13 @@
             display: none !important;
         }
 
+        /* Message text and bubbles: keep every glyph inside the bubble on all screen sizes. */
         .chat-text-wrap {
             display: block;
-            width: fit-content;
             max-width: 100%;
             min-width: 0;
             box-sizing: border-box;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
             word-break: normal;
             white-space: pre-wrap;
             text-align: left;
@@ -109,20 +109,36 @@
         }
 
         #messages-list { width: 100%; min-width: 0; }
-        #messages-list > .message-row { width: 100%; min-width: 0; }
+        #messages-list > .message-row {
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+            min-width: 0;
+        }
         .message-bubble-column {
-            width: fit-content;
-            max-width: min(78%, 285px);
+            flex: 0 1 auto;
+            width: auto;
+            max-width: min(78vw, 285px);
             min-width: 0;
         }
         .message-bubble-column > .message-bubble {
-            width: fit-content;
+            display: block;
+            flex: 0 1 auto;
+            width: auto;
             max-width: 100%;
             min-width: 0;
             box-sizing: border-box;
+            padding: 10px 14px;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-break: normal;
             text-align: left;
+            line-height: 1.4;
         }
         .message-bubble-column img { max-width: 100%; }
+        @media (max-width: 420px) {
+            .message-bubble-column { max-width: min(76vw, 285px); }
+        }
 
         #crop-stage {
             touch-action: none;
@@ -2181,7 +2197,7 @@
                             ? 'bg-spotify-green text-black font-medium rounded-br-sm'
                             : 'bg-spotify-bubbleThem text-white rounded-bl-sm'
                     }`;
-                    bubble.textContent = msg.text;
+                    bubble.textContent = String(msg.text ?? '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
                     bubbleCol.appendChild(bubble);
                 } else if (msg.type === 'image') {
                     const imgCard = document.createElement('div');
