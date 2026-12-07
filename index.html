@@ -171,7 +171,8 @@
                     <span class="truncate">Song</span>
                 </button>
                 <button id="tab-lyrics" onclick="switchTab('lyrics')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
-                    <i data-lucide="audio-lines" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">Lyrics</span>
+                    <i data-lucide="audio-lines" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Lyrics</span>
                 </button>
             </div>
 
@@ -453,25 +454,109 @@
             <!-- TAB 4: LYRICS GENERATOR -->
             <div id="panel-lyrics" class="hidden flex flex-col gap-4">
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <div><p class="text-xs font-bold text-white">Spotify Lyrics Generator</p><p class="text-[11px] text-neutral-400 mt-1">Paste a Spotify song link, add the lyrics, then customize the lyrics screen.</p></div>
-                    <label class="text-[10px] font-medium text-neutral-400">Spotify song link</label>
-                    <div class="flex gap-2"><input id="lyrics-spotify-url" type="url" placeholder="https://open.spotify.com/track/..." class="min-w-0 flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"><button onclick="fetchSpotifyLyricsInfo()" class="px-3 py-2 rounded-xl bg-spotify-green text-black text-xs font-semibold shrink-0">Get song</button></div>
-                    <p id="lyrics-fetch-status" class="text-[10px] text-neutral-500">Paste a Spotify track URL. Song title and cover art will be fetched when Spotify makes them available.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div><label class="block text-[10px] text-neutral-400 mb-1">Song title</label><input id="lyrics-song-title" placeholder="Song title" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
-                        <div><label class="block text-[10px] text-neutral-400 mb-1">Artist</label><input id="lyrics-song-artist" placeholder="Artist name" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
-                        <div><label class="block text-[10px] text-neutral-400 mb-1">Album</label><input id="lyrics-song-album" placeholder="Album name (enter if not returned)" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
-                        <div><label class="block text-[10px] text-neutral-400 mb-1">Cover image URL</label><input id="lyrics-cover-url" placeholder="Auto-filled from Spotify" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></div>
+                    <div>
+                        <p class="text-xs font-bold text-white">Spotify Lyrics Generator</p>
+                        <p class="text-[11px] text-neutral-400 mt-1">Paste a Spotify song link, add the lyrics, then customize the lyrics screen.</p>
                     </div>
-                    <div><label class="block text-[10px] text-neutral-400 mb-1">Lyrics (paste from Google)</label><textarea id="lyrics-text-input" rows="9" placeholder="Paste the lyrics here...&#10;&#10;Line breaks are preserved and preview height adjusts automatically." oninput="updateLyricsPreview()" class="w-full resize-y bg-[#242424] border border-white/10 rounded-xl px-3 py-3 text-xs leading-6 text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"></textarea></div>
+                    <label class="text-[10px] font-medium text-neutral-400">Spotify song link</label>
+                    <div class="flex gap-2">
+                        <input id="lyrics-spotify-url" type="url" placeholder="https://open.spotify.com/track/..." class="min-w-0 flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        <button onclick="fetchSpotifyLyricsInfo()" class="px-3.5 py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black text-xs font-semibold shrink-0 cursor-pointer">Get song</button>
+                    </div>
+                    <p id="lyrics-fetch-status" class="text-[10px] text-neutral-500">Paste a Spotify track URL. Song title, artist, and cover art will be autofilled when available.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Song title</label>
+                            <input id="lyrics-song-title" placeholder="Song title" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Artist</label>
+                            <input id="lyrics-song-artist" placeholder="Artist name" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Album</label>
+                            <input id="lyrics-song-album" placeholder="Album name (optional)" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Cover image URL</label>
+                            <input id="lyrics-cover-url" placeholder="Auto-filled from Spotify" oninput="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-neutral-400 mb-1">Lyrics</label>
+                        <textarea id="lyrics-text-input" rows="8" placeholder="Paste the lyrics here...&#10;&#10;Line breaks are preserved and preview height adjusts automatically." oninput="updateLyricsPreview()" class="w-full resize-y bg-[#242424] border border-white/10 rounded-xl px-3 py-3 text-xs leading-6 text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"></textarea>
+                    </div>
                 </div>
+
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
                     <p class="text-xs font-bold text-white">Customize lyrics appearance</p>
-                    <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Layout</label><select id="lyrics-layout" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="spotify">Spotify dark</option><option value="karaoke">Karaoke focus</option><option value="minimal">Minimal</option><option value="card">Rounded card</option></select></div><div><label class="block text-[10px] text-neutral-400 mb-1">Font</label><select id="lyrics-font" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="Arial, sans-serif">Spotify / Arial</option><option value="Inter, sans-serif">Inter</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Monospace</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option></select></div></div>
-                    <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Background</label><input id="lyrics-bg-color" type="color" value="#242424" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div><div><label class="block text-[10px] text-neutral-400 mb-1">Text</label><input id="lyrics-text-color" type="color" value="#ffffff" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div><div><label class="block text-[10px] text-neutral-400 mb-1">Accent</label><input id="lyrics-accent-color" type="color" value="#1ed760" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1"></div></div>
-                    <div class="grid grid-cols-2 gap-3"><div><label class="flex justify-between text-[10px] text-neutral-400 mb-1">Corner curve <b id="lyrics-radius-value">22px</b></label><input id="lyrics-radius" type="range" min="0" max="48" value="22" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760]"></div><div><label class="flex justify-between text-[10px] text-neutral-400 mb-1">Font size <b id="lyrics-size-value">22px</b></label><input id="lyrics-size" type="range" min="12" max="38" value="22" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760]"></div></div>
-                    <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] text-neutral-400 mb-1">Alignment</label><select id="lyrics-align" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="left">Left</option><option value="center">Center</option></select></div><div><label class="block text-[10px] text-neutral-400 mb-1">Line spacing</label><select id="lyrics-line-height" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"><option value="1.35">Tight</option><option value="1.6" selected>Normal</option><option value="1.9">Relaxed</option><option value="2.2">Wide</option></select></div></div>
-                    <div class="flex gap-2"><button onclick="resetLyricsStyle()" class="px-3 py-2 rounded-xl bg-[#292929] border border-white/10 text-xs text-neutral-200">Reset</button><button onclick="saveLyricsImage()" class="flex-1 px-3 py-2 rounded-xl bg-spotify-green text-black text-xs font-bold">Save preview as image</button></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Layout</label>
+                            <select id="lyrics-layout" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="spotify">Spotify share</option>
+                                <option value="karaoke">Karaoke focus</option>
+                                <option value="minimal">Minimal</option>
+                                <option value="card">Rounded card</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Font</label>
+                            <select id="lyrics-font" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="Inter, Arial, sans-serif">Inter / Spotify</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="'Courier New', monospace">Monospace</option>
+                                <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Background</label>
+                            <input id="lyrics-bg-color" type="color" value="#7c151c" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Text</label>
+                            <input id="lyrics-text-color" type="color" value="#ffffff" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Accent</label>
+                            <input id="lyrics-accent-color" type="color" value="#ffffff" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1 cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="flex justify-between text-[10px] text-neutral-400 mb-1">Corner curve <b id="lyrics-radius-value">24px</b></label>
+                            <input id="lyrics-radius" type="range" min="0" max="48" value="24" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760] cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-[10px] text-neutral-400 mb-1">Font size <b id="lyrics-size-value">32px</b></label>
+                            <input id="lyrics-size" type="range" min="12" max="44" value="32" oninput="updateLyricsPreview()" class="w-full accent-[#1ed760] cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Alignment</label>
+                            <select id="lyrics-align" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="left">Left</option>
+                                <option value="center">Center</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-neutral-400 mb-1">Line spacing</label>
+                            <select id="lyrics-line-height" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                                <option value="1.15" selected>Tight</option>
+                                <option value="1.35">Compact</option>
+                                <option value="1.6">Normal</option>
+                                <option value="1.9">Relaxed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetLyricsStyle()" class="px-3 py-2 rounded-xl bg-[#292929] hover:bg-[#333333] border border-white/10 text-xs text-neutral-200 cursor-pointer">Reset</button>
+                        <button onclick="saveLyricsImage()" class="flex-1 px-3 py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black text-xs font-bold cursor-pointer">Save preview as image</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -484,10 +569,32 @@
             </div>
 
             <div id="lyrics-preview-wrap" class="hidden w-full max-w-[390px] flex flex-col gap-2">
-                <div class="flex items-center justify-between px-1 text-[11px] text-neutral-400"><span>Lyrics preview</span><span class="text-spotify-green">Auto-height</span></div>
-                <div id="lyrics-preview-card" class="w-full overflow-hidden shadow-2xl" style="background:#242424;color:#fff;border-radius:22px;font-family:Arial,sans-serif"><div id="lyrics-preview-inner" class="p-5 flex flex-col gap-4"><div class="flex items-center gap-3"><div id="lyrics-preview-cover" class="w-14 h-14 rounded-lg bg-white/10 shrink-0 overflow-hidden flex items-center justify-center text-xl">♫</div><div class="min-w-0"><div id="lyrics-preview-title" class="font-bold text-sm truncate">Song title</div><div id="lyrics-preview-artist" class="text-xs opacity-70 truncate mt-1">Artist</div><div id="lyrics-preview-album" class="text-[10px] opacity-50 truncate mt-1">Album</div></div></div><div id="lyrics-preview-divider" class="h-px bg-white/15"></div><div id="lyrics-preview-text" class="whitespace-pre-wrap break-words" style="font-size:22px;line-height:1.6;text-align:left">Your lyrics will appear here.
+                <div class="flex items-center justify-between px-1 text-[11px] text-neutral-400">
+                    <span>Lyrics preview</span>
+                    <span class="text-spotify-green">Auto-height</span>
+                </div>
+                <div id="lyrics-preview-card" class="w-full overflow-hidden shadow-2xl" style="background:#7c151c;color:#ffffff;border-radius:24px;font-family:Inter,Arial,sans-serif">
+                    <div id="lyrics-preview-inner" class="p-6 flex flex-col gap-6">
+                        <div class="flex items-center gap-3.5">
+                            <div id="lyrics-preview-cover" class="w-12 h-12 rounded-md bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold">♫</div>
+                            <div class="min-w-0 flex-1">
+                                <div id="lyrics-preview-title" class="font-bold text-[15px] leading-tight truncate">Song title</div>
+                                <div id="lyrics-preview-artist" class="text-[13px] font-medium opacity-90 truncate mt-1">Song</div>
+                                <div id="lyrics-preview-album" class="hidden text-[11px] opacity-75 truncate mt-0.5"></div>
+                            </div>
+                        </div>
+                        <div id="lyrics-preview-divider" class="hidden h-px bg-white/15"></div>
+                        <div id="lyrics-preview-text" class="whitespace-pre-wrap break-words font-bold tracking-[-0.025em]" style="font-size:32px;line-height:1.15;text-align:left">Your lyrics will appear here.
 
-Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class="text-[10px] font-semibold tracking-widest uppercase opacity-60">LYRICS</div></div></div>
+Paste lyrics to see the full preview.</div>
+                        <div id="lyrics-preview-footer" class="pt-1 flex items-center gap-2 text-white">
+                            <svg class="w-6 h-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                            </svg>
+                            <span class="text-[19px] font-bold tracking-[-0.03em] leading-none">Spotify</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div id="mockup-capture-target" class="w-full max-w-[390px] bg-[#121212] text-white rounded-3xl overflow-hidden border border-white/[0.08] shadow-2xl flex flex-col">
@@ -2900,33 +3007,88 @@ Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class
             const card = document.getElementById('lyrics-preview-card');
             const inner = document.getElementById('lyrics-preview-inner');
             const layout = val('lyrics-layout') || 'spotify';
-            const bg = val('lyrics-bg-color') || '#242424';
+            const bg = val('lyrics-bg-color') || '#7c151c';
             const fg = val('lyrics-text-color') || '#ffffff';
-            const accent = val('lyrics-accent-color') || '#1ed760';
-            const radius = Number(val('lyrics-radius') || 22);
-            const size = Number(val('lyrics-size') || 22);
+            const accent = val('lyrics-accent-color') || '#ffffff';
+            const radius = Number(val('lyrics-radius') || 24);
+            const size = Number(val('lyrics-size') || 32);
+            const artistName = val('lyrics-song-artist').trim();
+            const albumName = val('lyrics-song-album').trim();
+
             card.style.background = layout === 'minimal' ? 'transparent' : bg;
-            card.style.color = fg; card.style.borderRadius = radius + 'px';
-            card.style.fontFamily = val('lyrics-font') || 'Arial, sans-serif';
+            card.style.color = fg;
+            card.style.borderRadius = radius + 'px';
+            card.style.fontFamily = val('lyrics-font') || 'Inter, Arial, sans-serif';
             card.style.border = layout === 'card' ? `1px solid ${accent}88` : '1px solid rgba(255,255,255,.06)';
             card.style.boxShadow = layout === 'karaoke' ? `inset 0 4px 0 ${accent}` : '0 20px 50px rgba(0,0,0,.3)';
-            inner.style.padding = layout === 'minimal' ? '12px 4px' : '20px';
-            document.getElementById('lyrics-preview-divider').classList.toggle('hidden', layout === 'minimal');
+            inner.style.padding = layout === 'minimal' ? '12px 4px' : '24px';
+            document.getElementById('lyrics-preview-divider').classList.toggle('hidden', layout === 'minimal' || layout === 'spotify');
+
             const text = document.getElementById('lyrics-preview-text');
             text.textContent = val('lyrics-text-input').trim() || 'Your lyrics will appear here.\n\nPaste lyrics to see the full preview.';
-            text.style.fontSize = size + 'px'; text.style.lineHeight = val('lyrics-line-height') || '1.6';
-            text.style.textAlign = val('lyrics-align') || 'left'; text.style.fontWeight = layout === 'karaoke' ? '700' : '600';
-            document.getElementById('lyrics-preview-title').textContent = val('lyrics-song-title') || 'Song title';
-            document.getElementById('lyrics-preview-artist').textContent = val('lyrics-song-artist') || 'Artist';
-            document.getElementById('lyrics-preview-album').textContent = val('lyrics-song-album') || 'Album';
-            document.getElementById('lyrics-preview-footer').style.color = accent;
+            text.style.fontSize = size + 'px';
+            text.style.lineHeight = val('lyrics-line-height') || '1.15';
+            text.style.textAlign = val('lyrics-align') || 'left';
+            text.style.fontWeight = layout === 'karaoke' ? '800' : '700';
+
+            document.getElementById('lyrics-preview-title').textContent = val('lyrics-song-title').trim() || 'Song title';
+
+            const metaLineEl = document.getElementById('lyrics-preview-artist');
+            metaLineEl.textContent = artistName ? `Song · ${artistName}` : 'Song';
+
+            const albumEl = document.getElementById('lyrics-preview-album');
+            albumEl.textContent = albumName ? `Album · ${albumName}` : '';
+            albumEl.classList.toggle('hidden', !albumName);
+
+            const footerEl = document.getElementById('lyrics-preview-footer');
+            footerEl.style.color = accent;
+            footerEl.classList.toggle('justify-center', (val('lyrics-align') || 'left') === 'center');
+            footerEl.classList.toggle('justify-start', (val('lyrics-align') || 'left') !== 'center');
+
             document.getElementById('lyrics-radius-value').textContent = radius + 'px';
             document.getElementById('lyrics-size-value').textContent = size + 'px';
             const cover = document.getElementById('lyrics-preview-cover');
             const url = val('lyrics-cover-url').trim();
             cover.replaceChildren();
-            if (url) { const img=document.createElement('img'); img.src=url; img.alt='Album cover'; img.className='w-full h-full object-cover'; img.onerror=()=>{cover.textContent='♫'}; cover.appendChild(img); }
-            else cover.textContent='♫';
+            if (url) {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Album cover';
+                img.className = 'w-full h-full object-cover';
+                img.onerror = () => { cover.textContent = '♫'; };
+                cover.appendChild(img);
+            } else {
+                cover.textContent = '♫';
+            }
+        }
+
+        function extractTitleAndArtist(rawTitle, fallbackAuthor = '') {
+            let cleanTitle = String(rawTitle || '').trim();
+            let cleanArtist = String(fallbackAuthor || '').trim();
+
+            if (cleanTitle) {
+                const dashParts = cleanTitle.split(/\s[-–—]\s/);
+                if (dashParts.length > 1) {
+                    const candidateTitle = dashParts.slice(0, -1).join(' - ').trim();
+                    const candidateArtist = dashParts[dashParts.length - 1].trim();
+                    if (candidateTitle) cleanTitle = candidateTitle;
+                    if (candidateArtist && (!cleanArtist || cleanArtist.toLowerCase() === 'spotify')) {
+                        cleanArtist = candidateArtist;
+                    }
+                } else {
+                    const byMatch = cleanTitle.match(/^(.*?)\s+(?:by|·)\s+(.+)$/i);
+                    if (byMatch) {
+                        cleanTitle = byMatch[1].trim() || cleanTitle;
+                        const candidateArtist = byMatch[2].trim();
+                        if (candidateArtist && (!cleanArtist || cleanArtist.toLowerCase() === 'spotify')) {
+                            cleanArtist = candidateArtist;
+                        }
+                    }
+                }
+            }
+
+            cleanArtist = cleanArtist.replace(/^song\s*·\s*/i, '').trim();
+            return { title: cleanTitle, artist: cleanArtist };
         }
 
         async function fetchSpotifyLyricsInfo() {
@@ -2941,37 +3103,18 @@ Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class
                 const response=await fetch(endpoint);
                 if(!response.ok) throw new Error('Spotify metadata unavailable');
                 const data=await response.json();
-                const title=(data.title || '').trim();
                 const titleField=document.getElementById('lyrics-song-title');
                 const artistField=document.getElementById('lyrics-song-artist');
-                let resolvedTitle = '';
-                let resolvedArtist = (data.author_name || '').trim();
+                const albumField=document.getElementById('lyrics-song-album');
 
-                if(title) {
-                    const parts=title.split(/\s[-–—]\s/);
-                    if(parts.length>1) {
-                        resolvedTitle=parts.slice(0,-1).join(' - ').trim();
-                        resolvedArtist=parts[parts.length-1].trim() || resolvedArtist;
-                    } else {
-                        const byMatch = title.match(/^(.*?)\s+by\s+(.+)$/i);
-                        if (byMatch) {
-                            resolvedTitle = byMatch[1].trim();
-                            resolvedArtist = byMatch[2].trim() || resolvedArtist;
-                        } else {
-                            resolvedTitle = title;
-                        }
-                    }
-                }
+                let { title: resolvedTitle, artist: resolvedArtist } = extractTitleAndArtist(data.title || '', data.author_name || '');
 
-                if (!resolvedArtist && data.html) {
+                if ((!resolvedArtist || !resolvedTitle) && data.html) {
                     const iframeTitleMatch = data.html.match(/title=["']Spotify Embed:\s*([^"']+)["']/i);
                     if (iframeTitleMatch && iframeTitleMatch[1]) {
-                        const embedLabel = iframeTitleMatch[1].trim();
-                        const embedParts = embedLabel.split(/\s[-–—]\s|\s+by\s+/i);
-                        if (embedParts.length > 1) {
-                            if (!resolvedTitle) resolvedTitle = embedParts[0].trim();
-                            resolvedArtist = embedParts[embedParts.length - 1].trim();
-                        }
+                        const embedParsed = extractTitleAndArtist(iframeTitleMatch[1], resolvedArtist);
+                        if (!resolvedTitle && embedParsed.title) resolvedTitle = embedParsed.title;
+                        if (!resolvedArtist && embedParsed.artist) resolvedArtist = embedParsed.artist;
                     }
                 }
 
@@ -2980,10 +3123,22 @@ Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class
                         const embedResp = await fetch(`https://open.spotify.com/embed${url.pathname}`);
                         if (embedResp.ok) {
                             const embedHtml = await embedResp.text();
-                            const subtitleMatch = embedHtml.match(/"subtitle"\s*:\s*"([^"]+)"/) ||
-                                                  embedHtml.match(/"artists"\s*:\s*\[\s*\{[^}]*"name"\s*:\s*"([^"]+)"/);
-                            if (subtitleMatch && subtitleMatch[1]) {
-                                resolvedArtist = subtitleMatch[1].replace(/\\u0026/g, '&').trim();
+                            const artistNames = Array.from(embedHtml.matchAll(/"artists"\s*:\s*\[([^\]]*)\]/g))
+                                .flatMap(m => Array.from(m[1].matchAll(/"name"\s*:\s*"([^"]+)"/g)).map(n => n[1].replace(/\\u0026/g, '&').trim()))
+                                .filter(Boolean);
+                            if (artistNames.length) {
+                                resolvedArtist = Array.from(new Set(artistNames)).join(', ');
+                            } else {
+                                const subtitleMatch = embedHtml.match(/"subtitle"\s*:\s*"([^"]+)"/);
+                                if (subtitleMatch && subtitleMatch[1]) {
+                                    resolvedArtist = subtitleMatch[1].replace(/\\u0026/g, '&').trim();
+                                }
+                            }
+                            if (albumField && !albumField.value.trim()) {
+                                const albumMatch = embedHtml.match(/"album"\s*:\s*\{[^}]*"name"\s*:\s*"([^"]+)"/);
+                                if (albumMatch && albumMatch[1]) {
+                                    albumField.value = albumMatch[1].replace(/\\u0026/g, '&').trim();
+                                }
                             }
                         }
                     } catch (_) {
@@ -2998,15 +3153,15 @@ Paste lyrics to see the full preview.</div><div id="lyrics-preview-footer" class
                 if(coverUrl) document.getElementById('lyrics-cover-url').value=coverUrl;
                 updateLyricsPreview();
                 status.textContent = resolvedArtist
-                    ? 'Song title, artist, and cover art loaded. Fill in the album name if needed.'
-                    : 'Song details and cover art loaded. Enter the artist or album if not returned by Spotify.';
+                    ? 'Song title, artist, and cover art autofilled. You can still edit any field before saving.'
+                    : 'Song details and cover art loaded. You can type or edit the artist name anytime.';
             } catch(e) {
                 status.textContent='Spotify could not return metadata in this browser. You can still fill in the song details manually; try opening a public track link.';
             }
         }
 
         function resetLyricsStyle() {
-            const defaults={'lyrics-layout':'spotify','lyrics-font':'Arial, sans-serif','lyrics-bg-color':'#242424','lyrics-text-color':'#ffffff','lyrics-accent-color':'#1ed760','lyrics-radius':'22','lyrics-size':'22','lyrics-align':'left','lyrics-line-height':'1.6'};
+            const defaults={'lyrics-layout':'spotify','lyrics-font':'Inter, Arial, sans-serif','lyrics-bg-color':'#7c151c','lyrics-text-color':'#ffffff','lyrics-accent-color':'#ffffff','lyrics-radius':'24','lyrics-size':'32','lyrics-align':'left','lyrics-line-height':'1.15'};
             Object.entries(defaults).forEach(([id,v])=>document.getElementById(id).value=v);
             updateLyricsPreview();
         }
