@@ -95,13 +95,6 @@
             display: none !important;
         }
 
-        .reply-target-highlight {
-            outline: 2px solid #1DB954;
-            outline-offset: 2px;
-            border-radius: 16px;
-            transition: outline-color 0.2s ease;
-        }
-
         .chat-text-wrap {
             overflow-wrap: anywhere;
             word-break: break-word;
@@ -352,17 +345,6 @@
                             <span id="sender-them-label">Partner (Left • Dark)</span>
                         </button>
                     </div>
-                </div>
-
-                <!-- Active iMessage-style Reply Composer Banner -->
-                <div id="active-reply-banner" class="hidden bg-[#1e2621] border border-spotify-green/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-                    <div class="min-w-0 flex-1 border-l-2 border-spotify-green pl-2.5">
-                        <p id="active-reply-author" class="text-[11px] font-bold text-spotify-green truncate">Replying to Partner</p>
-                        <p id="active-reply-preview" class="text-xs text-neutral-200 truncate mt-0.5"></p>
-                    </div>
-                    <button type="button" onclick="clearReplyingTo()" title="Cancel reply" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-neutral-200 flex items-center justify-center shrink-0 cursor-pointer">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
                 </div>
 
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
@@ -782,24 +764,6 @@ Paste lyrics to see the full preview.</div>
                 <button onclick="saveEditedMessage()" class="w-full py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs mt-1 cursor-pointer">Save Text Changes</button>
             </div>
 
-            <!-- Reply Reference Editor inside Message Options Modal -->
-            <div id="modal-reply-group" class="bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-white">Reply Reference</span>
-                    <button type="button" onclick="replyToModalMessage()" class="px-2.5 py-1 rounded-lg bg-spotify-green/15 hover:bg-spotify-green/25 text-spotify-green font-semibold text-[11px] cursor-pointer">
-                        Reply to This
-                    </button>
-                </div>
-                <div id="modal-current-reply-box" class="hidden bg-[#161616] border-l-2 border-spotify-green rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                        <p id="modal-current-reply-author" class="text-[10px] font-bold text-spotify-green truncate"></p>
-                        <p id="modal-current-reply-text" class="text-[11px] text-neutral-300 truncate"></p>
-                    </div>
-                    <button type="button" onclick="clearModalMessageReply()" class="text-[10px] text-red-400 hover:text-red-300 font-semibold shrink-0 cursor-pointer">Remove</button>
-                </div>
-                <p id="modal-no-reply-label" class="text-[11px] text-neutral-400">No quoted reply attached to this message.</p>
-            </div>
-
             <div id="modal-photo-reaction-group" class="hidden bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-semibold text-white">Message Reactions (Different per Person)</label>
@@ -945,25 +909,6 @@ Paste lyrics to see the full preview.</div>
     <script>
         const STORAGE_KEY = 'spotify_dm_studio_state_v1';
         const VAULT_STORAGE_KEY = 'spotify_dm_studio_vault_v1';
-        const LYRICS_STORAGE_KEY = 'spotify_dm_studio_lyrics_v1';
-
-        const defaultLyricsState = {
-            spotifyUrl: '',
-            title: '',
-            artist: '',
-            album: '',
-            coverUrl: '',
-            lyricsText: '',
-            layout: 'spotify',
-            font: 'Inter, Arial, sans-serif',
-            bgColor: '#7c151c',
-            textColor: '#ffffff',
-            accentColor: '#ffffff',
-            radius: '24',
-            size: '32',
-            align: 'left',
-            lineHeight: '1.15'
-        };
 
         const defaultState = {
             recipientName: '',
@@ -992,13 +937,32 @@ Paste lyrics to see the full preview.</div>
         };
 
         let state = JSON.parse(JSON.stringify(defaultState));
-        let lyricsState = { ...defaultLyricsState };
         let characterVault = [];
         let pendingChatImageDataUrl = '';
         let activeModalMessageId = null;
-        let activeReplyToMessageId = null;
         let cropTargetRole = 'partner';
         let activeMenuTab = 'photos';
+        let currentActiveTab = 'profile';
+        let cropState = {
+            imgSrc: '',
+            aspect: 'circle',
+            scale: 1,
+            rotation: 0,
+            posX: 0,
+            posY: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
             }, 2200);
         }
@@ -1028,75 +992,234 @@ Paste lyrics to see the full preview.</div>
             }
         }
 
-        function readLyricsFormValues() {
-            const getVal = (id, fallback) => {
-                const el = document.getElementById(id);
-                return el ? el.value : fallback;
-            };
-            return {
-                spotifyUrl: getVal('lyrics-spotify-url', ''),
-                title: getVal('lyrics-song-title', ''),
-                artist: getVal('lyrics-song-artist', ''),
-                album: getVal('lyrics-song-album', ''),
-                coverUrl: getVal('lyrics-cover-url', ''),
-                lyricsText: getVal('lyrics-text-input', ''),
-                layout: getVal('lyrics-layout', defaultLyricsState.layout),
-                font: getVal('lyrics-font', defaultLyricsState.font),
-                bgColor: getVal('lyrics-bg-color', defaultLyricsState.bgColor),
-                textColor: getVal('lyrics-text-color', defaultLyricsState.textColor),
-                accentColor: getVal('lyrics-accent-color', defaultLyricsState.accentColor),
-                radius: String(getVal('lyrics-radius', defaultLyricsState.radius)),
-                size: String(getVal('lyrics-size', defaultLyricsState.size)),
-                align: getVal('lyrics-align', defaultLyricsState.align),
-                lineHeight: String(getVal('lyrics-line-height', defaultLyricsState.lineHeight))
-            };
+        function updateVaultBadge() {
+            const badge = document.getElementById('vault-count-badge');
+            if (badge) badge.textContent = String(characterVault.length);
         }
 
-        function persistLyricsState() {
-            lyricsState = { ...defaultLyricsState, ...readLyricsFormValues() };
-            try {
-                localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify(lyricsState));
-            } catch (e) {
-                console.warn('Lyrics storage quota warning:', e);
-            }
+        function cloneCharacterSnapshot(srcState) {
+            return JSON.parse(JSON.stringify({
+                recipientName: srcState.recipientName || '',
+                yourName: srcState.yourName || 'You',
+                avatarDataUrl: srcState.avatarDataUrl || '',
+                yourAvatarDataUrl: srcState.yourAvatarDataUrl || '',
+                isOnline: srcState.isOnline !== false,
+                offlineSubtext: srcState.offlineSubtext || 'Offline',
+                isBlocked: !!srcState.isBlocked,
+                showBottomBar: srcState.showBottomBar !== false,
+                nowPlayingEnabled: srcState.nowPlayingEnabled !== false,
+                nowPlayingSong: srcState.nowPlayingSong || '',
+                nowPlayingArtist: srcState.nowPlayingArtist || '',
+                sharedPlaylistEnabled: srcState.sharedPlaylistEnabled !== false,
+                playlistName: srcState.playlistName || '',
+                playlistNote: srcState.playlistNote || '',
+                playlistCoverUrl: srcState.playlistCoverUrl || '',
+                savedPlaylists: Array.isArray(srcState.savedPlaylists) ? srcState.savedPlaylists : [],
+                stackedPlaylistIds: Array.isArray(srcState.stackedPlaylistIds) ? srcState.stackedPlaylistIds : [],
+                activePlaylistId: srcState.activePlaylistId || null,
+                characterAlbums: Array.isArray(srcState.characterAlbums) ? srcState.characterAlbums : [],
+                chatDate: srcState.chatDate !== undefined ? srcState.chatDate : 'Today',
+                currentSender: srcState.currentSender || 'me',
+                pendingTrackCoverUrl: '',
+                messages: Array.isArray(srcState.messages) ? srcState.messages : []
+            }));
         }
 
-        function loadLyricsState() {
+        function loadSavedState() {
             try {
-                const raw = localStorage.getItem(LYRICS_STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        lyricsState = { ...defaultLyricsState, ...parsed };
+                    state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+                }
+            } catch (e) {
+                console.warn('Failed to load state:', e);
+            }
+
+            try {
+                const vaultRaw = localStorage.getItem(VAULT_STORAGE_KEY);
+                if (vaultRaw) {
+                    const parsedVault = JSON.parse(vaultRaw);
+                    if (Array.isArray(parsedVault)) {
+                        characterVault = parsedVault;
                     }
                 }
             } catch (e) {
-                console.warn('Failed to load lyrics state:', e);
+                console.warn('Failed to load vault:', e);
             }
 
-            const fieldMap = {
-                'lyrics-spotify-url': lyricsState.spotifyUrl,
-                'lyrics-song-title': lyricsState.title,
-                'lyrics-song-artist': lyricsState.artist,
-                'lyrics-song-album': lyricsState.album,
-                'lyrics-cover-url': lyricsState.coverUrl,
-                'lyrics-text-input': lyricsState.lyricsText,
-                'lyrics-layout': lyricsState.layout,
-                'lyrics-font': lyricsState.font,
-                'lyrics-bg-color': lyricsState.bgColor,
-                'lyrics-text-color': lyricsState.textColor,
-                'lyrics-accent-color': lyricsState.accentColor,
-                'lyrics-radius': lyricsState.radius,
-                'lyrics-size': lyricsState.size,
-                'lyrics-align': lyricsState.align,
-                'lyrics-line-height': lyricsState.lineHeight
+            updateVaultBadge();
+            syncInputsFromState();
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('recipient-name-input').value = state.recipientName || '';
+            document.getElementById('your-name-input').value = state.yourName || 'You';
+            document.getElementById('chat-date-input').value = state.chatDate !== undefined ? state.chatDate : 'Today';
+            document.getElementById('toggle-online-status').checked = state.isOnline !== false;
+            document.getElementById('offline-subtext-input').value = state.offlineSubtext || 'Offline';
+            document.getElementById('offline-subtext-wrap').classList.toggle('hidden', state.isOnline !== false);
+
+            document.getElementById('toggle-now-playing').checked = state.nowPlayingEnabled !== false;
+            document.getElementById('now-playing-song').value = state.nowPlayingSong || '';
+            document.getElementById('now-playing-artist').value = state.nowPlayingArtist || '';
+            document.getElementById('now-playing-fields').classList.toggle('opacity-40', state.nowPlayingEnabled === false);
+            document.getElementById('now-playing-fields').classList.toggle('pointer-events-none', state.nowPlayingEnabled === false);
+
+            document.getElementById('toggle-shared-playlist').checked = state.sharedPlaylistEnabled !== false;
+            document.getElementById('playlist-name-input').value = state.playlistName || '';
+            document.getElementById('playlist-note-input').value = state.playlistNote || '';
+            document.getElementById('playlist-edit-fields').classList.toggle('opacity-40', state.sharedPlaylistEnabled === false);
+            document.getElementById('playlist-edit-fields').classList.toggle('pointer-events-none', state.sharedPlaylistEnabled === false);
+
+            document.getElementById('toggle-bottom-bar').checked = state.showBottomBar !== false;
+            document.getElementById('toggle-blocked-user').checked = !!state.isBlocked;
+
+            setSender(state.currentSender || 'me', false);
+        }
+
+        function switchTab(tabName) {
+            currentActiveTab = tabName;
+            const tabs = ['profile', 'chat', 'music', 'lyrics'];
+            tabs.forEach((t) => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                const active = t === tabName;
+                panel.classList.toggle('hidden', !active);
+                if (active) {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer';
+                } else {
+                    btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+            const chatPreview = document.getElementById('mockup-capture-target');
+            const lyricsPreview = document.getElementById('lyrics-preview-wrap');
+            const previewHint = chatPreview.parentElement.querySelector(':scope > div:first-child');
+            const showingLyrics = tabName === 'lyrics';
+            chatPreview.classList.toggle('hidden', showingLyrics);
+            lyricsPreview.classList.toggle('hidden', !showingLyrics);
+            if (previewHint) previewHint.classList.toggle('hidden', showingLyrics);
+            if (showingLyrics) updateLyricsPreview();
+            lucide.createIcons();
+        }
+
+        function openVaultModal() {
+            renderVaultList();
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeVaultModal() {
+            const modal = document.getElementById('character-vault-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCurrentToVault() {
+            const label = (state.recipientName || '').trim() || `Character ${characterVault.length + 1}`;
+            const snapshot = cloneCharacterSnapshot(state);
+            const existingIdx = characterVault.findIndex(item => item.label.toLowerCase() === label.toLowerCase());
+
+            const entry = {
+                id: existingIdx >= 0 ? characterVault[existingIdx].id : ('char-' + Date.now()),
+                label,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                data: snapshot
             };
 
-            Object.entries(fieldMap).forEach(([id, value]) => {
-                const el = document.getElementById(id);
-                if (el && value !== undefined && value !== null) {
-                    el.value = String(value);
-                }
+            if (existingIdx >= 0) {
+                characterVault[existingIdx] = entry;
+            } else {
+                characterVault.unshift(entry);
+            }
+
+            persistVault();
+            renderVaultList();
+            showToast(`Saved "${label}" to Vault`);
+        }
+
+        function loadCharacterFromVault(charId) {
+            const found = characterVault.find(item => item.id === charId);
+            if (!found || !found.data) return;
+
+            state = { ...JSON.parse(JSON.stringify(defaultState)), ...cloneCharacterSnapshot(found.data) };
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            showToast(`Switched to "${found.label}"`);
+        }
+
+        function createBlankCharacter() {
+            state = JSON.parse(JSON.stringify(defaultState));
+            persistState();
+            syncInputsFromState();
+            renderIdentity();
+            renderSavedPlaylistsList();
+            renderMessages();
+            closeVaultModal();
+            switchTab('profile');
+            showToast('Started a fresh character');
+        }
+
+        function deleteCharacterFromVault(charId, event) {
+            if (event) event.stopPropagation();
+            characterVault = characterVault.filter(item => item.id !== charId);
+            persistVault();
+            renderVaultList();
+            showToast('Removed from Vault');
+        }
+
+        function renderVaultList() {
+            const container = document.getElementById('vault-characters-list');
+            container.innerHTML = '';
+
+            if (!characterVault.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-[#141414] border border-white/[0.06] text-xs text-neutral-400">
+                        No saved characters yet. Tap <span class="text-white font-semibold">Save Current</span> to store this character & chat in your vault.
+                    </div>
+                `;
+                return;
+            }
+
+            characterVault.forEach((entry) => {
+                const d = entry.data || {};
+                const initial = (d.recipientName || entry.label || '?').charAt(0).toUpperCase();
+                const msgCount = Array.isArray(d.messages) ? d.messages.length : 0;
+
+                const row = document.createElement('div');
+                row.onclick = () => loadCharacterFromVault(entry.id);
+                row.className = 'p-3 rounded-2xl bg-[#222222] hover:bg-[#2a2a2a] border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer transition-colors';
+
+                const avatarHtml = d.avatarDataUrl
+                    ? `<img src="${d.avatarDataUrl}" class="w-11 h-11 rounded-full object-cover">`
+                    : `<span class="text-sm font-bold text-neutral-200">${escapeHtml(initial)}</span>`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-full bg-[#303030] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${escapeHtml(entry.label)}</p>
+                            <p class="text-[11px] text-neutral-400 truncate">${msgCount} ${msgCount === 1 ? 'message' : 'messages'}${d.nowPlayingSong ? ' • ' + escapeHtml(d.nowPlayingSong) : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2.5 py-1 rounded-lg bg-spotify-green/15 text-spotify-green text-[11px] font-semibold">Load</span>
+                        <button type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/5 cursor-pointer" title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('button').onclick = (e) => deleteCharacterFromVault(entry.id, e);
+                container.appendChild(row);
             });
         }
 
@@ -1784,102 +1907,6 @@ Paste lyrics to see the full preview.</div>
             if (save) persistState();
         }
 
-        function getSenderDisplayName(senderRole) {
-            if (senderRole === 'me') {
-                return (state.yourName || '').trim() || 'You';
-            }
-            return (state.recipientName || '').trim() || 'Partner';
-        }
-
-        function getMessagePreviewText(msg) {
-            if (!msg) return '';
-            if (msg.unsent) {
-                return msg.sender === 'me' ? 'You unsent a message' : `${getSenderDisplayName('them')} unsent a message`;
-            }
-            if (msg.type === 'text') {
-                return msg.text || '';
-            }
-            if (msg.type === 'image') {
-                return msg.caption ? `Photo: ${msg.caption}` : 'Sent a picture';
-            }
-            if (msg.type === 'spotify') {
-                const label = msg.mediaType === 'playlist' ? 'Playlist' : 'Song';
-                return msg.title ? `${label}: ${msg.title}` : `Shared a Spotify ${label.toLowerCase()}`;
-            }
-            return 'Message';
-        }
-
-        function buildReplySnapshot(targetMsgId) {
-            if (!targetMsgId) return null;
-            const targetMsg = (state.messages || []).find(m => m.id === targetMsgId);
-            if (!targetMsg) return null;
-            return {
-                messageId: targetMsg.id,
-                sender: targetMsg.sender || 'them',
-                preview: getMessagePreviewText(targetMsg)
-            };
-        }
-
-        function setReplyingToMessage(messageId, focusComposer = true) {
-            const targetMsg = (state.messages || []).find(m => m.id === messageId);
-            if (!targetMsg) return;
-            activeReplyToMessageId = targetMsg.id;
-            renderActiveReplyBanner();
-            if (focusComposer) {
-                switchTab('chat');
-                const textInput = document.getElementById('chat-text-input');
-                if (textInput) textInput.focus();
-            }
-            showToast(`Replying to ${getSenderDisplayName(targetMsg.sender)}`);
-        }
-
-        function clearReplyingTo() {
-            activeReplyToMessageId = null;
-            renderActiveReplyBanner();
-        }
-
-        function renderActiveReplyBanner() {
-            const banner = document.getElementById('active-reply-banner');
-            const authorEl = document.getElementById('active-reply-author');
-            const previewEl = document.getElementById('active-reply-preview');
-            if (!banner || !authorEl || !previewEl) return;
-
-            if (!activeReplyToMessageId) {
-                banner.classList.add('hidden');
-                authorEl.textContent = '';
-                previewEl.textContent = '';
-                return;
-            }
-
-            const targetMsg = (state.messages || []).find(m => m.id === activeReplyToMessageId);
-            if (!targetMsg) {
-                activeReplyToMessageId = null;
-                banner.classList.add('hidden');
-                return;
-            }
-
-            const targetName = getSenderDisplayName(targetMsg.sender);
-            authorEl.textContent = `Replying to ${targetName}`;
-            previewEl.textContent = getMessagePreviewText(targetMsg);
-            banner.classList.remove('hidden');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function scrollToMessageTarget(messageId) {
-            if (!messageId) return;
-            const el = document.querySelector(`[data-message-id="${CSS.escape(messageId)}"]`);
-            if (!el) {
-                showToast('Original message is no longer in chat');
-                return;
-            }
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el.classList.add('reply-target-highlight');
-            clearTimeout(window._replyHighlightTimer);
-            window._replyHighlightTimer = setTimeout(() => {
-                el.classList.remove('reply-target-highlight');
-            }, 1300);
-        }
-
         function sendTextMessage() {
             const input = document.getElementById('chat-text-input');
             const text = input.value.trim();
@@ -1892,7 +1919,6 @@ Paste lyrics to see the full preview.</div>
             const receiptVal = state.currentSender === 'me'
                 ? document.getElementById('message-receipt-select').value
                 : '';
-            const replySnapshot = buildReplySnapshot(activeReplyToMessageId);
 
             state.messages.push({
                 id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -1901,13 +1927,11 @@ Paste lyrics to see the full preview.</div>
                 text,
                 time: timeVal,
                 receipt: receiptVal,
-                replyTo: replySnapshot,
                 edited: false,
                 unsent: false
             });
 
             input.value = '';
-            clearReplyingTo();
             persistState();
             renderMessages();
         }
@@ -1972,7 +1996,6 @@ Paste lyrics to see the full preview.</div>
             const receiptVal = state.currentSender === 'me'
                 ? document.getElementById('message-receipt-select').value
                 : '';
-            const replySnapshot = buildReplySnapshot(activeReplyToMessageId);
 
             state.messages.push({
                 id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -1983,7 +2006,6 @@ Paste lyrics to see the full preview.</div>
                 caption,
                 time: timeVal,
                 receipt: receiptVal,
-                replyTo: replySnapshot,
                 edited: false,
                 unsent: false,
                 reaction: {
@@ -1994,7 +2016,6 @@ Paste lyrics to see the full preview.</div>
             });
 
             clearPendingChatImage();
-            clearReplyingTo();
             persistState();
             renderMessages();
         }
@@ -2064,7 +2085,6 @@ Paste lyrics to see the full preview.</div>
                 const receiptVal = state.currentSender === 'me'
                     ? document.getElementById('message-receipt-select').value
                     : '';
-                const replySnapshot = buildReplySnapshot(activeReplyToMessageId);
 
                 state.messages.push({
                     id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2077,7 +2097,6 @@ Paste lyrics to see the full preview.</div>
                     url: rawUrl,
                     time: timeVal,
                     receipt: receiptVal,
-                    replyTo: replySnapshot,
                     edited: false,
                     unsent: false,
                     reaction: {
@@ -2088,7 +2107,6 @@ Paste lyrics to see the full preview.</div>
                 });
 
                 input.value = '';
-                clearReplyingTo();
                 persistState();
                 renderMessages();
                 showToast('Added Spotify card to chat');
@@ -2155,7 +2173,6 @@ Paste lyrics to see the full preview.</div>
             const receiptVal = state.currentSender === 'me'
                 ? document.getElementById('message-receipt-select').value
                 : '';
-            const replySnapshot = buildReplySnapshot(activeReplyToMessageId);
 
             state.messages.push({
                 id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2168,7 +2185,6 @@ Paste lyrics to see the full preview.</div>
                 url: '',
                 time: timeVal,
                 receipt: receiptVal,
-                replyTo: replySnapshot,
                 edited: false,
                 unsent: false,
                 reaction: {
@@ -2182,7 +2198,6 @@ Paste lyrics to see the full preview.</div>
             document.getElementById('custom-media-subtitle').value = '';
             state.pendingTrackCoverUrl = '';
             document.getElementById('custom-media-cover-label').textContent = 'Cover Image';
-            clearReplyingTo();
 
             persistState();
             renderMessages();
@@ -2198,8 +2213,7 @@ Paste lyrics to see the full preview.</div>
             state.messages.forEach((msg) => {
                 const isMe = msg.sender === 'me';
                 const row = document.createElement('div');
-                row.dataset.messageId = msg.id;
-                row.className = `flex items-end gap-2 min-w-0 rounded-2xl ${isMe ? 'justify-end' : 'justify-start'}`;
+                row.className = `flex items-end gap-2 min-w-0 ${isMe ? 'justify-end' : 'justify-start'}`;
 
                 if (!isMe) {
                     const av = document.createElement('div');
@@ -2214,16 +2228,6 @@ Paste lyrics to see the full preview.</div>
 
                 const quickActions = document.createElement('div');
                 quickActions.className = `msg-quick-actions flex items-center gap-1 self-center shrink-0 ${isMe ? 'order-first' : 'order-last'}`;
-
-                const replyQuickBtn = document.createElement('button');
-                replyQuickBtn.type = 'button';
-                replyQuickBtn.title = 'Reply to message';
-                replyQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-spotify-green/20 text-[10px] text-spotify-green border border-white/10 cursor-pointer';
-                replyQuickBtn.textContent = 'Reply';
-                replyQuickBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    setReplyingToMessage(msg.id, true);
-                };
 
                 const editQuickBtn = document.createElement('button');
                 editQuickBtn.type = 'button';
@@ -2245,7 +2249,6 @@ Paste lyrics to see the full preview.</div>
                     deleteMessageById(msg.id);
                 };
 
-                quickActions.appendChild(replyQuickBtn);
                 quickActions.appendChild(editQuickBtn);
                 quickActions.appendChild(delQuickBtn);
                 row.appendChild(quickActions);
@@ -2253,25 +2256,6 @@ Paste lyrics to see the full preview.</div>
                 const bubbleCol = document.createElement('div');
                 bubbleCol.className = `flex flex-col max-w-[78%] min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
                 bubbleCol.onclick = () => openMessageModal(msg.id);
-
-                if (msg.replyTo && msg.replyTo.preview) {
-                    const quotedBox = document.createElement('div');
-                    const quotedAuthorName = getSenderDisplayName(msg.replyTo.sender);
-                    quotedBox.className = `mb-1 px-2.5 py-1.5 rounded-xl bg-[#1c1c1c] border border-white/[0.08] max-w-full cursor-pointer hover:bg-[#232323] transition-colors ${
-                        isMe ? 'border-r-2 border-r-spotify-green text-right' : 'border-l-2 border-l-neutral-400 text-left'
-                    }`;
-                    quotedBox.onclick = (e) => {
-                        e.stopPropagation();
-                        scrollToMessageTarget(msg.replyTo.messageId);
-                    };
-                    quotedBox.innerHTML = `
-                        <p class="text-[10px] font-semibold ${isMe ? 'text-spotify-green' : 'text-neutral-300'} leading-tight truncate">
-                            ${isMe ? `You replied to ${escapeHtml(quotedAuthorName)}` : `${escapeHtml(getSenderDisplayName('them'))} replied to ${escapeHtml(quotedAuthorName)}`}
-                        </p>
-                        <p class="text-[11px] text-neutral-400 leading-snug mt-0.5 truncate">${escapeHtml(msg.replyTo.preview)}</p>
-                    `;
-                    bubbleCol.appendChild(quotedBox);
-                }
 
                 if (msg.unsent) {
                     const unsentBubble = document.createElement('div');
@@ -2411,20 +2395,6 @@ Paste lyrics to see the full preview.</div>
             receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
             unsendLabel.textContent = msg.unsent ? 'Restore Unsent Message' : 'Unsend Message';
 
-            const currentReplyBox = document.getElementById('modal-current-reply-box');
-            const noReplyLabel = document.getElementById('modal-no-reply-label');
-            const currentReplyAuthor = document.getElementById('modal-current-reply-author');
-            const currentReplyText = document.getElementById('modal-current-reply-text');
-            if (msg.replyTo && msg.replyTo.preview) {
-                currentReplyBox.classList.remove('hidden');
-                noReplyLabel.classList.add('hidden');
-                currentReplyAuthor.textContent = `Replying to ${getSenderDisplayName(msg.replyTo.sender)}`;
-                currentReplyText.textContent = msg.replyTo.preview;
-            } else {
-                currentReplyBox.classList.add('hidden');
-                noReplyLabel.classList.remove('hidden');
-            }
-
             if (msg.type === 'text' && !msg.unsent) {
                 editGroup.classList.remove('hidden');
                 textarea.value = msg.text;
@@ -2466,23 +2436,6 @@ Paste lyrics to see the full preview.</div>
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             activeModalMessageId = null;
-        }
-
-        function replyToModalMessage() {
-            if (!activeModalMessageId) return;
-            const targetId = activeModalMessageId;
-            closeMessageModal();
-            setReplyingToMessage(targetId, true);
-        }
-
-        function clearModalMessageReply() {
-            const msg = state.messages.find(m => m.id === activeModalMessageId);
-            if (!msg) return;
-            msg.replyTo = null;
-            persistState();
-            renderMessages();
-            openMessageModal(msg.id);
-            showToast('Reply reference removed');
         }
 
         function saveEditedMessage() {
@@ -2545,9 +2498,6 @@ Paste lyrics to see the full preview.</div>
 
         function deleteMessageById(id) {
             state.messages = state.messages.filter(m => m.id !== id);
-            if (activeReplyToMessageId === id) {
-                clearReplyingTo();
-            }
             persistState();
             renderMessages();
             showToast('Message deleted');
@@ -2561,7 +2511,6 @@ Paste lyrics to see the full preview.</div>
 
         function clearChatMessages() {
             state.messages = [];
-            clearReplyingTo();
             persistState();
             renderMessages();
             showToast('Chat cleared');
@@ -3054,7 +3003,6 @@ Paste lyrics to see the full preview.</div>
         }
 
         function updateLyricsPreview() {
-            persistLyricsState();
             const val = id => document.getElementById(id)?.value ?? '';
             const card = document.getElementById('lyrics-preview-card');
             const inner = document.getElementById('lyrics-preview-inner');
@@ -3203,7 +3151,6 @@ Paste lyrics to see the full preview.</div>
 
                 const coverUrl=data.thumbnail_url || '';
                 if(coverUrl) document.getElementById('lyrics-cover-url').value=coverUrl;
-                persistLyricsState();
                 updateLyricsPreview();
                 status.textContent = resolvedArtist
                     ? 'Song title, artist, and cover art autofilled. You can still edit any field before saving.'
@@ -3216,7 +3163,6 @@ Paste lyrics to see the full preview.</div>
         function resetLyricsStyle() {
             const defaults={'lyrics-layout':'spotify','lyrics-font':'Inter, Arial, sans-serif','lyrics-bg-color':'#7c151c','lyrics-text-color':'#ffffff','lyrics-accent-color':'#ffffff','lyrics-radius':'24','lyrics-size':'32','lyrics-align':'left','lyrics-line-height':'1.15'};
             Object.entries(defaults).forEach(([id,v])=>document.getElementById(id).value=v);
-            persistLyricsState();
             updateLyricsPreview();
         }
 
@@ -3227,10 +3173,8 @@ Paste lyrics to see the full preview.</div>
 
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedState();
-            loadLyricsState();
             renderIdentity();
             renderSavedPlaylistsList();
-            renderActiveReplyBanner();
             renderMessages();
             updateLyricsPreview();
             lucide.createIcons();
