@@ -147,7 +147,7 @@
                     <polyline points="7 10 12 15 17 10"/>
                     <line x1="12" x2="12" y1="15" y2="3"/>
                 </svg>
-                <span>Save Mockup Image</span>
+                <span>Save Mockup</span>
             </button>
         </div>
     </header>
@@ -157,7 +157,7 @@
         <!-- Left Column: Customization Controls -->
         <section class="lg:col-span-6 w-full bg-[#161616] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col gap-5 shadow-xl">
             <!-- Navigation Tabs -->
-            <div class="grid grid-cols-5 gap-1 bg-[#101010] p-1.5 rounded-2xl border border-white/[0.06]">
+            <div class="grid grid-cols-4 gap-1 bg-[#101010] p-1.5 rounded-2xl border border-white/[0.06]">
                 <button id="tab-profile" onclick="switchTab('profile')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 bg-spotify-green text-black transition-all cursor-pointer">
                     <i data-lucide="user-round" class="w-3.5 h-3.5 shrink-0"></i>
                     <span class="truncate">Profile</span>
@@ -171,10 +171,7 @@
                     <span class="truncate">Song</span>
                 </button>
                 <button id="tab-lyrics" onclick="switchTab('lyrics')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold text-neutral-400">Lyrics</button>
-                <button id="tab-archive" onclick="switchTab('archive')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer">
-                    <i data-lucide="folder-heart" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span class="truncate">3-Dots</span>
-                </button>
+
             </div>
 
             <!-- TAB 1: PROFILE & STATUS -->
@@ -458,41 +455,14 @@
                 <label class="text-xs text-neutral-400">Spotify song link</label>
                 <div class="flex gap-2"><input id="lyrics-spotify-url" class="min-w-0 flex-1 bg-[#242424] rounded-xl p-3 text-xs" placeholder="https://open.spotify.com/track/..."/><button onclick="fetchSpotifyLyricsInfo()" class="bg-spotify-green text-black rounded-xl px-3 text-xs font-bold">Get song</button></div>
                 <p id="lyrics-fetch-status" class="text-[10px] text-neutral-400">Paste a Spotify track link to automatically fill song details, including artist.</p>
-                <input id="lyrics-song-title" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Song title"/>
-                <input id="lyrics-song-artist" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Artist"/>
-                <input id="lyrics-song-album" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Album"/>
+                <input id="lyrics-song-title" oninput="updateLyricsPreview()" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Song title"/>
+                <input id="lyrics-song-artist" oninput="updateLyricsPreview()" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Artist"/>
+                <input id="lyrics-song-album" oninput="updateLyricsPreview()" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Album"/>
                 <textarea id="lyrics-text-input" oninput="updateLyricsPreview()" rows="8" class="bg-[#242424] rounded-xl p-3 text-xs" placeholder="Paste lyrics here"></textarea>
                 <div class="grid grid-cols-3 gap-2"><label class="text-[10px]">Background<input id="lyrics-bg-color" type="color" value="#242424" oninput="updateLyricsPreview()"/></label><label class="text-[10px]">Text<input id="lyrics-text-color" type="color" value="#ffffff" oninput="updateLyricsPreview()"/></label><label class="text-[10px]">Accent<input id="lyrics-accent-color" type="color" value="#1ed760" oninput="updateLyricsPreview()"/></label></div>
                 <label class="text-xs">Font<select id="lyrics-font" onchange="updateLyricsPreview()" class="bg-[#242424] rounded-lg p-2"><option>Arial</option><option>Georgia</option><option>Courier New</option></select></label>
                 <label class="text-xs">Corner curve <input id="lyrics-radius" type="range" min="0" max="48" value="22" oninput="updateLyricsPreview()"/></label>
-                <button type="button" id="lyrics-save-preview-btn" onclick="openLyricsSavePreview()" class="w-full py-3 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black text-xs font-bold">Preview & Save to Album</button>
-                <p class="text-[10px] text-neutral-500">You'll see the complete rendered image first. Save is enabled only after the preview finishes loading.</p>
               </div>
-            </div>
-            <!-- TAB 4: 3-DOTS ARCHIVE, PLAYLIST NOTES & ALBUMS CUSTOMIZER -->
-            <div id="panel-archive" class="hidden flex flex-col gap-4">
-                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-white">Sent Pictures & Sender / Note Attribution</p>
-                        <p class="text-[11px] text-spotify-subtext">See who sent each picture, who wrote the note/text, and save a photo mockup</p>
-                    </div>
-                    <div id="studio-archive-photos" class="flex flex-col gap-2.5"></div>
-                </div>
-
-                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <p class="text-xs font-bold text-white">Playlists & Little Messages</p>
-                    <div id="studio-archive-playlists" class="flex flex-col gap-2.5"></div>
-                </div>
-
-                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <p class="text-xs font-bold text-white">Shared Songs</p>
-                    <div id="studio-archive-songs" class="flex flex-col gap-2"></div>
-                </div>
-
-                <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <p class="text-xs font-bold text-white">Character Albums & Items</p>
-                    <div id="studio-archive-albums" class="flex flex-col gap-2.5"></div>
-                </div>
             </div>
         </section>
 
@@ -502,8 +472,7 @@
                 <span>Tap any bubble to edit, unsend, react, or delete</span>
                 <span class="text-spotify-green font-medium">Auto-Height</span>
             </div>
-
-            <div id="lyrics-preview-wrap" class="hidden w-full max-w-[390px]"><div id="lyrics-preview-card" style="background:#242424;color:#fff;border-radius:22px;padding:20px;font-family:Arial"><div id="lyrics-preview-title" class="font-bold">Song title</div><div id="lyrics-preview-artist" class="opacity-70 text-sm mb-4">Artist</div><div id="lyrics-preview-text" style="white-space:pre-wrap;line-height:1.6">Your lyrics preview</div></div></div>
+            <div id="lyrics-preview-wrap" class="hidden w-full max-w-[390px]"><div id="lyrics-preview-card" style="background:#242424;color:#fff;border-radius:22px;padding:20px;font-family:Arial"><img id="lyrics-preview-cover" alt="Album cover" class="hidden w-full aspect-square object-cover rounded-xl mb-4" crossorigin="anonymous"/><div id="lyrics-preview-title" class="font-bold">Song title</div><div id="lyrics-preview-artist" class="opacity-70 text-sm mb-1">Artist</div><div id="lyrics-preview-album" class="opacity-50 text-xs mb-4"></div><div id="lyrics-preview-text" style="white-space:pre-wrap;line-height:1.6">Your lyrics preview</div></div></div>
             <div id="mockup-capture-target" class="w-full max-w-[390px] bg-[#121212] text-white rounded-3xl overflow-hidden border border-white/[0.08] shadow-2xl flex flex-col">
                 <!-- Spotify DM Header -->
                 <div class="px-4 pt-3.5 pb-3 bg-[#161616] border-b border-white/[0.06] flex items-center justify-between gap-2">
@@ -817,7 +786,7 @@
     <div id="lyrics-save-modal" class="fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4">
       <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-md w-full p-5 flex flex-col gap-3 shadow-2xl max-h-[92vh]">
         <div class="flex items-center justify-between gap-2">
-          <div><h3 class="text-sm font-bold text-white">Review your lyrics image</h3><p id="lyrics-render-status" class="text-[11px] text-neutral-400">Preparing full preview…</p></div>
+          <div><h3 class="text-sm font-bold text-white">Mockup Image Preview</h3><p id="lyrics-render-status" class="text-[11px] text-neutral-400">Preparing full preview…</p></div>
           <button type="button" onclick="closeLyricsSavePreview()" class="text-neutral-400 hover:text-white">✕</button>
         </div>
         <div class="flex-1 min-h-0 overflow-auto bg-[#101010] rounded-2xl p-3 border border-white/[0.06]">
@@ -1006,8 +975,10 @@
             setSender(state.currentSender || 'me', false);
         }
 
+        let activeStudioTab = 'profile';
         function switchTab(tabName) {
-            const tabs = ['profile', 'chat', 'music', 'archive', 'lyrics'];
+            activeStudioTab = tabName;
+            const tabs = ['profile', 'chat', 'music', 'lyrics'];
             tabs.forEach((t) => {
                 const btn = document.getElementById(`tab-${t}`);
                 const panel = document.getElementById(`panel-${t}`);
@@ -1019,9 +990,6 @@
                     btn.className = 'py-2.5 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 text-neutral-400 hover:text-white transition-all cursor-pointer';
                 }
             });
-            if (tabName === 'archive') {
-                renderStudioArchiveTab();
-            }
             lucide.createIcons();
             const lyricsMode = tabName === 'lyrics';
             document.getElementById('lyrics-preview-wrap')?.classList.toggle('hidden', !lyricsMode);
@@ -2981,6 +2949,7 @@
         }
 
         async function saveMockupAsImage() {
+            if (activeStudioTab === 'lyrics') { await openLyricsSavePreview(); return; }
             const target = document.getElementById('mockup-capture-target');
             const btn = document.getElementById('save-mockup-btn');
             const origHtml = btn.innerHTML;
@@ -3041,6 +3010,7 @@
             }
         }
 
+        let lyricsCoverUrl = '';
         function updateLyricsPreview(){
           const v=id=>document.getElementById(id)?.value||'';
           const card=document.getElementById('lyrics-preview-card');
@@ -3048,6 +3018,9 @@
           card.style.borderRadius=(v('lyrics-radius')||22)+'px'; card.style.fontFamily=v('lyrics-font')||'Arial';
           document.getElementById('lyrics-preview-title').textContent=v('lyrics-song-title')||'Song title';
           document.getElementById('lyrics-preview-artist').textContent=v('lyrics-song-artist')||'Artist';
+          document.getElementById('lyrics-preview-album').textContent=v('lyrics-song-album');
+          const cover=document.getElementById('lyrics-preview-cover');
+          if(lyricsCoverUrl){cover.src=lyricsCoverUrl;cover.classList.remove('hidden');}else{cover.removeAttribute('src');cover.classList.add('hidden');}
           const t=document.getElementById('lyrics-preview-text'); t.textContent=v('lyrics-text-input')||'Your lyrics preview'; t.style.color=v('lyrics-text-color')||'#fff';
         }
         let pendingLyricsImageDataUrl = '';
@@ -3081,10 +3054,9 @@
           const lyrics=document.getElementById('lyrics-text-input').value.trim();
           if(!lyrics){showToast('Paste the lyrics first');return;}
           updateLyricsPreview();
-          const btn=document.getElementById('lyrics-save-preview-btn'); const status=document.getElementById('lyrics-render-status');
+          const status=document.getElementById('lyrics-render-status');
           const saveBtn=document.getElementById('lyrics-confirm-save-btn');
-          btn.disabled=true; btn.textContent='Rendering full preview…'; saveBtn.disabled=true;
-          status.textContent='Loading fonts and checking the complete preview…';
+          saveBtn.disabled=true; status.textContent='Loading fonts and checking the complete preview…';
           const modal=document.getElementById('lyrics-save-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
           try{
             if(document.fonts?.ready) await document.fonts.ready;
@@ -3093,13 +3065,12 @@
             const rect=card.getBoundingClientRect();
             pendingLyricsImageDataUrl=await htmlToImage.toPng(card,{width:Math.ceil(rect.width),height:Math.ceil(rect.height),pixelRatio:3,backgroundColor:document.getElementById('lyrics-bg-color').value||'#242424'});
             const img=document.getElementById('lyrics-rendered-image');
-            img.onload=()=>{status.textContent='Full preview loaded. Check the entire image, then choose an album.';saveBtn.disabled=false;};
+            img.onload=()=>{status.textContent='Complete preview loaded. Review the image, then choose an album.';saveBtn.disabled=false;};
             img.onerror=()=>{status.textContent='Preview image could not be loaded. Please try again.';saveBtn.disabled=true;};
             img.src=pendingLyricsImageDataUrl;
             refreshLyricsAlbumOptions();
-            if(img.complete && img.naturalWidth){status.textContent='Full preview loaded. Check the entire image, then choose an album.';saveBtn.disabled=false;}
-          }catch(err){console.error('Lyrics preview render error:',err);status.textContent='Could not render the full preview. Please try again.';pendingLyricsImageDataUrl='';}
-          finally{btn.disabled=false;btn.textContent='Preview & Save to Album';}
+            if(img.complete && img.naturalWidth){status.textContent='Complete preview loaded. Review the image, then choose an album.';saveBtn.disabled=false;}
+          }catch(err){console.error('Lyrics preview render error:',err);status.textContent='Could not render the full preview. Please try again.';pendingLyricsImageDataUrl='';saveBtn.disabled=true;}
         }
         async function confirmSaveLyricsToAlbum(){
           if(!pendingLyricsImageDataUrl)return;
@@ -3125,17 +3096,46 @@
         async function fetchSpotifyLyricsInfo(){
           const raw=document.getElementById('lyrics-spotify-url').value.trim(); const status=document.getElementById('lyrics-fetch-status');
           let u; try{u=new URL(raw)}catch{status.textContent='Paste a valid Spotify track link.';return}
-          const m=u.pathname.match(/\/track\/([A-Za-z0-9]+)/); if(!/spotify\.com$/.test(u.hostname)||!m){status.textContent='Use a Spotify song link (open.spotify.com/track/...).';return}
+          const m=u.pathname.match(/\/track\/([A-Za-z0-9]+)/); if(!/(^|\.)spotify\.com$/.test(u.hostname)||!m){status.textContent='Use a Spotify song link (open.spotify.com/track/...).';return}
+          const trackUrl='https://open.spotify.com/track/'+m[1];
           status.textContent='Fetching song title, artist, album and cover…';
+          let loaded={title:'',artist:'',album:'',cover:''};
           try{
-            const res=await fetch('https://api.song.link/v1-alpha.1/links?url='+encodeURIComponent('https://open.spotify.com/track/'+m[1]));
-            if(!res.ok) throw Error('Metadata lookup failed'); const data=await res.json();
-            const entity=data.entitiesByUniqueId?.[data.entityUniqueId] || Object.values(data.entitiesByUniqueId||{}).find(x=>x.type==='song') || {};
-            if(entity.title) document.getElementById('lyrics-song-title').value=entity.title;
-            if(entity.artistName) document.getElementById('lyrics-song-artist').value=entity.artistName;
-            if(entity.albumName) document.getElementById('lyrics-song-album').value=entity.albumName;
-            updateLyricsPreview(); status.textContent=entity.artistName?'Song, artist, and available album details loaded automatically.':'Song details loaded where available; artist may need manual entry.';
-          }catch(e){status.textContent='Could not retrieve Spotify metadata in this browser. Try again or enter the details manually.'}
+            const res=await fetch('https://api.song.link/v1-alpha.1/links?url='+encodeURIComponent(trackUrl));
+            if(res.ok){
+              const data=await res.json();
+              const spotifyId=data.linksByPlatform?.spotify?.entityUniqueId || data.entityUniqueId;
+              const entity=(spotifyId && data.entitiesByUniqueId?.[spotifyId]) || Object.values(data.entitiesByUniqueId||{}).find(x=>x.type==='song') || Object.values(data.entitiesByUniqueId||{})[0] || {};
+              loaded.title=entity.title||''; loaded.artist=entity.artistName||''; loaded.album=entity.albumName||''; loaded.cover=entity.thumbnailUrl||entity.thumbnail||'';
+            }
+          }catch(err){console.warn('song.link metadata lookup failed',err)}
+          // Spotify oEmbed is a useful fallback for title and cover when the metadata provider is unavailable.
+          if(!loaded.title || !loaded.cover){
+            try{
+              const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(trackUrl));
+              if(r.ok){const o=await r.json(); if(!loaded.title)loaded.title=o.title||''; if(!loaded.cover)loaded.cover=o.thumbnail_url||'';}
+            }catch(err){console.warn('Spotify oEmbed fallback failed',err)}
+          }
+          // iTunes Search fallback can fill artist/album/artwork if song.link is blocked or incomplete.
+          if(loaded.title && (!loaded.artist || !loaded.album || !loaded.cover)){
+            try{
+              const term=encodeURIComponent(loaded.title);
+              const ir=await fetch('https://itunes.apple.com/search?term='+term+'&entity=song&limit=8');
+              if(ir.ok){
+                const ij=await ir.json();
+                const match=(ij.results||[]).find(x=>x.trackName?.toLowerCase()===loaded.title.toLowerCase()) || (ij.results||[])[0];
+                if(match){loaded.artist=loaded.artist||match.artistName||'';loaded.album=loaded.album||match.collectionName||'';loaded.cover=loaded.cover||(match.artworkUrl100||'').replace('100x100bb','600x600bb');}
+              }
+            }catch(err){console.warn('iTunes metadata fallback failed',err)}
+          }
+          if(loaded.title)document.getElementById('lyrics-song-title').value=loaded.title;
+          if(loaded.artist)document.getElementById('lyrics-song-artist').value=loaded.artist;
+          if(loaded.album)document.getElementById('lyrics-song-album').value=loaded.album;
+          if(loaded.cover)lyricsCoverUrl=loaded.cover;
+          updateLyricsPreview();
+          if(loaded.title || loaded.artist || loaded.cover){
+            status.textContent=[loaded.title?'Title loaded':'',loaded.artist?'Artist loaded':'',loaded.album?'Album loaded':'',loaded.cover?'Cover loaded':''].filter(Boolean).join(' • ')+'.';
+          }else status.textContent='Spotify details could not be reached from this browser. Check the connection or enter the details manually.';
         }
         window.fetchSpotifyLyricsInfo=fetchSpotifyLyricsInfo; window.updateLyricsPreview=updateLyricsPreview;
 
