@@ -387,6 +387,12 @@
                         </button>
                     </div>
                     <input id="chat-image-caption" type="text" placeholder="Optional caption..." class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Reply to Message / Picture (optional)</label>
+                        <select id="chat-image-reply-select" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                            <option value="">None (Not a reply)</option>
+                        </select>
+                    </div>
                     <button onclick="sendImageMessage()" class="w-full py-2.5 rounded-xl bg-[#2a2a2a] hover:bg-[#343434] text-white font-semibold text-xs sm:text-sm border border-white/10 transition-colors flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="image" class="w-4 h-4 text-spotify-green"></i>
                         <span>Send Picture to Chat</span>
@@ -396,6 +402,10 @@
 
             <!-- TAB 3: SPOTIFY SONG / PLAYLIST LINK & CARD -->
             <div id="panel-music" class="hidden flex flex-col gap-4">
+                <div>
+                    <p class="text-[11px] text-neutral-400">Songs and playlists sent in this chat.</p>
+                </div>
+
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -405,22 +415,58 @@
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-spotify-green/15 text-spotify-green font-medium">Auto-Fetch</span>
                     </div>
                     <p class="text-[11px] text-spotify-subtext leading-relaxed">
-                        Paste any <span class="text-neutral-300">open.spotify.com/track/...</span> or <span class="text-neutral-300">open.spotify.com/playlist/...</span> link to automatically load its title and cover art into the chat.
+                        Paste any <span class="text-neutral-300">open.spotify.com/track/...</span> or <span class="text-neutral-300">/playlist/...</span> link to auto-load the title, artist, and cover art.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input id="spotify-link-input" type="url" placeholder="https://open.spotify.com/track/..." class="flex-1 bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
-                        <button onclick="fetchAndSendSpotifyLink()" id="fetch-spotify-btn" class="px-4 py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                        <button onclick="fetchSpotifyLinkOnly()" id="fetch-spotify-btn" class="px-4 py-2.5 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            <span>Fetch & Send</span>
+                            <span>Fetch</span>
                         </button>
+                    </div>
+                    <div id="fetched-spotify-card-preview" class="hidden p-2.5 rounded-xl bg-[#202020] border border-white/10 flex items-center gap-3">
+                        <div id="fetched-spotify-cover" class="w-11 h-11 rounded-lg bg-[#2e2e2e] overflow-hidden flex items-center justify-center shrink-0 text-spotify-green font-bold text-xs">♪</div>
+                        <div class="min-w-0 flex-1">
+                            <p id="fetched-spotify-title" class="text-xs font-bold text-white truncate">Title</p>
+                            <p id="fetched-spotify-subtitle" class="text-[11px] text-neutral-400 truncate">Artist</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Click Who Sent to Send</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="music-link-sender-me-btn" type="button" onclick="sendFetchedSpotifyAs('me')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
+                                <span>You (Right • Green)</span>
+                            </button>
+                            <button id="music-link-sender-them-btn" type="button" onclick="sendFetchedSpotifyAs('them')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
+                                <span id="music-link-sender-them-label">Partner (Left • Dark)</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                    <label class="text-xs font-semibold text-white flex items-center gap-1.5">
-                        <i data-lucide="disc-3" class="w-4 h-4 text-spotify-green"></i>
-                        Or Create Custom Song / Playlist Card
-                    </label>
+                    <div>
+                        <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="disc-3" class="w-4 h-4 text-spotify-green"></i>
+                            Custom
+                        </label>
+                        <p class="text-[11px] text-spotify-subtext mt-0.5">Enter your own track details manually.</p>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Send Custom Card As</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="music-custom-sender-me-btn" type="button" onclick="setSender('me')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
+                                <span>You (Right • Green)</span>
+                            </button>
+                            <button id="music-custom-sender-them-btn" type="button" onclick="setSender('them')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
+                                <span id="music-custom-sender-them-label">Partner (Left • Dark)</span>
+                            </button>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-[10px] font-medium text-neutral-400 mb-1">Type</label>
@@ -463,7 +509,7 @@
                         <input id="lyrics-spotify-url" type="url" placeholder="https://open.spotify.com/track/..." class="min-w-0 flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
                         <button onclick="fetchSpotifyLyricsInfo()" class="px-3.5 py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black text-xs font-semibold shrink-0 cursor-pointer">Get song</button>
                     </div>
-                    <p id="lyrics-fetch-status" class="text-[10px] text-neutral-500">Paste a Spotify track URL. Song title, artist, and cover art will be autofilled when available.</p>
+                    <p id="lyrics-fetch-status" class="text-[10px] text-neutral-500">Song title and cover art loaded. You can type or edit the artist name manually.</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-[10px] text-neutral-400 mb-1">Song title</label>
@@ -483,7 +529,10 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[10px] text-neutral-400 mb-1">Lyrics</label>
+                        <div class="flex flex-col gap-0.5 mb-1.5">
+                            <label class="block text-[10px] font-medium text-neutral-300">Lyrics</label>
+                            <span class="text-[11px] text-neutral-400 leading-snug">Tip: Copy and paste lyrics straight from Google or your browser.</span>
+                        </div>
                         <textarea id="lyrics-text-input" rows="8" placeholder="Paste the lyrics here...&#10;&#10;Line breaks are preserved and preview height adjusts automatically." oninput="updateLyricsPreview()" class="w-full resize-y bg-[#242424] border border-white/10 rounded-xl px-3 py-3 text-xs leading-6 text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green"></textarea>
                     </div>
                 </div>
@@ -746,12 +795,88 @@ Paste lyrics to see the full preview.</div>
 
     <!-- Message Edit / Unsend / Delete Modal -->
     <div id="message-action-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-sm w-full p-5 flex flex-col gap-4 shadow-2xl">
+        <div class="bg-[#1a1a1a] border border-white/10 rounded-3xl max-w-sm w-full p-5 flex flex-col gap-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white">Message Options</h3>
                 <button onclick="closeMessageModal()" class="text-neutral-400 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+            </div>
+
+            <!-- Toggle Who Sent This Message -->
+            <div class="bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2">
+                <label class="text-[11px] font-semibold text-white">Sent By (Toggle Sender)</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="modal-sender-me-btn" type="button" onclick="toggleModalMessageSender('me')" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <span>You (Right)</span>
+                    </button>
+                    <button id="modal-sender-them-btn" type="button" onclick="toggleModalMessageSender('them')" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#2a2a2a] text-neutral-300 border border-white/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <span id="modal-sender-them-label">Partner (Left)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reorder Message Position -->
+            <div class="bg-[#202020] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-white">Reorder Position</span>
+                <div class="flex items-center gap-1.5">
+                    <button id="modal-move-up-btn" type="button" onclick="moveModalMessage(-1)" class="px-2.5 py-1.5 rounded-lg bg-[#2a2a2a] hover:bg-[#353535] disabled:opacity-40 text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">↑ Move Up</button>
+                    <button id="modal-move-down-btn" type="button" onclick="moveModalMessage(1)" class="px-2.5 py-1.5 rounded-lg bg-[#2a2a2a] hover:bg-[#353535] disabled:opacity-40 text-xs font-medium text-neutral-200 border border-white/10 cursor-pointer">↓ Move Down</button>
+                </div>
+            </div>
+
+            <!-- Reply To Specific Message -->
+            <div class="bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2">
+                <label class="text-[11px] font-semibold text-white">Reply to Specific Message</label>
+                <p class="text-[10px] text-neutral-400 leading-snug">Note: Pick an existing message in the chat or choose custom quoted text.</p>
+                <select id="modal-reply-select" onchange="onModalReplySelectChange(this.value)" class="w-full bg-[#181818] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    <option value="">None (Not a reply)</option>
+                </select>
+                <div id="modal-custom-reply-wrap" class="hidden flex flex-col gap-2 pt-1">
+                    <select id="modal-custom-reply-author" class="w-full bg-[#181818] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                        <option value="them">Replied to Partner's message</option>
+                        <option value="me">Replied to Your message</option>
+                    </select>
+                    <input id="modal-custom-reply-text" type="text" placeholder="Type quoted message text..." class="w-full bg-[#181818] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="modal-custom-reply-photo-input" accept="image/*" class="hidden" onchange="handleModalCustomReplyPhoto(event)">
+                        <button type="button" onclick="document.getElementById('modal-custom-reply-photo-input').click()" class="px-2.5 py-1.5 rounded-lg bg-[#262626] hover:bg-[#323232] text-[11px] font-medium text-neutral-200 border border-white/10 cursor-pointer">Attach Reply Photo</button>
+                        <button type="button" onclick="clearModalCustomReplyPhoto()" class="px-2 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] text-[11px] text-neutral-400 hover:text-white cursor-pointer">Clear Photo</button>
+                    </div>
+                    <div id="modal-custom-reply-photo-preview" class="hidden relative w-16 h-16 rounded-lg overflow-hidden border border-white/10 bg-[#141414]">
+                        <img id="modal-custom-reply-photo-img" src="" alt="Reply photo preview" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Sent Song / Playlist Card Details -->
+            <div id="modal-spotify-card-group" class="hidden bg-[#202020] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-semibold text-white">Song / Playlist Card Details</label>
+                    <span class="text-[10px] text-spotify-green font-medium">Auto-fetched & editable</span>
+                </div>
+                <p class="text-[10px] text-neutral-400 leading-snug">Note: Title, artist, and cover art auto-load from Spotify links, and you can edit any field below anytime.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Song / Playlist Title</label>
+                        <input id="modal-spotify-title" type="text" placeholder="Title..." class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Artist / Subtitle</label>
+                        <input id="modal-spotify-subtitle" type="text" placeholder="Artist or subtitle..." class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Label / Badge</label>
+                        <input id="modal-spotify-label" type="text" placeholder="e.g. SPOTIFY TRACK or PLAYLIST" class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-medium text-neutral-400 mb-1">Cover Art URL</label>
+                        <input id="modal-spotify-cover" type="text" placeholder="https://..." class="w-full bg-[#181818] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    </div>
+                </div>
+                <button type="button" onclick="saveSpotifyCardDetails()" class="w-full py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs cursor-pointer">Save Song / Playlist Details</button>
             </div>
 
             <div id="modal-edit-text-group" class="flex flex-col gap-2">
@@ -832,6 +957,7 @@ Paste lyrics to see the full preview.</div>
                         Character Vault
                     </h3>
                     <p class="text-[11px] text-neutral-400">Save characters & switch chats anytime</p>
+                    <p class="text-[11px] text-neutral-400 mt-1">Note: Hit "Save Current" to keep your edits before switching characters.</p>
                 </div>
                 <button onclick="closeVaultModal()" class="text-neutral-400 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -895,8 +1021,18 @@ Paste lyrics to see the full preview.</div>
                 </button>
             </div>
 
+            <p class="text-[11px] text-neutral-400 leading-relaxed">Note: Preview images may sometimes appear black. Click "Back to Edit" and try again until it loads properly, then save once you're happy with the look.</p>
+
+            <div id="preview-corner-control" class="bg-[#141414] border border-white/[0.08] rounded-2xl p-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-neutral-300 font-medium">Corner curve (frameless export)</span>
+                    <b id="preview-corner-value" class="text-spotify-green">0px</b>
+                </div>
+                <input id="preview-corner-slider" type="range" min="0" max="36" value="0" oninput="updatePreviewCornerCurve(this.value)" class="w-full accent-[#1DB954] cursor-pointer">
+            </div>
+
             <div class="flex-1 overflow-y-auto bg-[#101010] rounded-2xl p-3 border border-white/[0.06] flex justify-center items-start">
-                <img id="mockup-preview-img" src="" alt="Rendered mockup preview" class="w-full max-w-[340px] rounded-2xl shadow-lg block">
+                <img id="mockup-preview-img" src="" alt="Rendered mockup preview" class="w-full max-w-[340px] shadow-lg block transition-all">
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -939,6 +1075,7 @@ Paste lyrics to see the full preview.</div>
         let state = JSON.parse(JSON.stringify(defaultState));
         let characterVault = [];
         let pendingChatImageDataUrl = '';
+        let pendingFetchedSpotify = null;
         let activeModalMessageId = null;
         let cropTargetRole = 'partner';
         let activeMenuTab = 'photos';
@@ -965,6 +1102,220 @@ Paste lyrics to see the full preview.</div>
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
             }, 2200);
+        }
+
+        function parseSpotifyUrl(url) {
+            try {
+                const parsed = new URL(url.trim());
+                const parts = parsed.pathname.split('/').filter(Boolean);
+                const typeIdx = parts.findIndex(p => p === 'track' || p === 'playlist' || p === 'album' || p === 'episode');
+                if (typeIdx !== -1 && parts[typeIdx + 1]) {
+                    return {
+                        mediaType: parts[typeIdx],
+                        id: parts[typeIdx + 1]
+                    };
+                }
+            } catch (e) {
+                return null;
+            }
+            return null;
+        }
+
+        async function fetchSpotifyOembedMetadata(rawUrl) {
+            const parsed = parseSpotifyUrl(rawUrl);
+            const fallbackType = parsed && parsed.mediaType === 'playlist' ? 'playlist' : 'track';
+
+            try {
+                const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(rawUrl)}`;
+                const res = await fetch(oembedUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    const extracted = extractTitleAndArtist(data.title || '', data.author_name || '');
+                    let resolvedTitle = extracted.title || data.title || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track');
+                    let resolvedArtist = extracted.artist || data.author_name || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Single Song');
+
+                    if (!extracted.artist && fallbackType === 'track') {
+                        try {
+                            const parsedUrl = new URL(rawUrl.trim());
+                            const embedResp = await fetch(`https://open.spotify.com/embed${parsedUrl.pathname}`);
+                            if (embedResp.ok) {
+                                const embedHtml = await embedResp.text();
+                                const artistNames = Array.from(embedHtml.matchAll(/"artists"\s*:\s*\[([^\]]*)\]/g))
+                                    .flatMap(m => Array.from(m[1].matchAll(/"name"\s*:\s*"([^"]+)"/g)).map(n => n[1].replace(/\\u0026/g, '&').trim()))
+                                    .filter(Boolean);
+                                if (artistNames.length) {
+                                    resolvedArtist = Array.from(new Set(artistNames)).join(', ');
+                                }
+                            }
+                        } catch (_) {}
+                    }
+
+                    return {
+                        title: resolvedTitle,
+                        subtitle: resolvedArtist,
+                        coverUrl: data.thumbnail_url || '',
+                        mediaType: fallbackType
+                    };
+                }
+            } catch (err) {
+                console.warn('oEmbed lookup fallback:', err);
+            }
+
+            return {
+                title: fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track',
+                subtitle: fallbackType === 'playlist' ? 'Shared Playlist' : 'Single Song',
+                coverUrl: '',
+                mediaType: fallbackType
+            };
+        }
+
+        function handleCustomMediaCover(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('custom-media-cover-label').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                state.pendingTrackCoverUrl = await normalizeImageToDataUrl(e.target.result, 500);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function sendCustomMediaCard() {
+            const mediaType = document.getElementById('custom-media-type').value;
+            const title = document.getElementById('custom-media-title').value.trim();
+            const subtitle = document.getElementById('custom-media-subtitle').value.trim();
+
+            if (!title) {
+                showToast('Enter a song or playlist title');
+                return;
+            }
+
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = state.currentSender === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'spotify',
+                sender: state.currentSender,
+                mediaType,
+                title,
+                subtitle: subtitle || (mediaType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
+                coverUrl: state.pendingTrackCoverUrl || '',
+                url: '',
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+
+            document.getElementById('custom-media-title').value = '';
+            document.getElementById('custom-media-subtitle').value = '';
+            state.pendingTrackCoverUrl = '';
+            document.getElementById('custom-media-cover-label').textContent = 'Cover Image';
+
+            persistState();
+            renderMessages();
+        }
+
+        async function fetchSpotifyLinkOnly() {
+            const input = document.getElementById('spotify-link-input');
+            const btn = document.getElementById('fetch-spotify-btn');
+            const rawUrl = input.value.trim();
+
+            if (!rawUrl || !rawUrl.includes('spotify.com')) {
+                showToast('Paste a valid open.spotify.com link');
+                return;
+            }
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Fetching...</span>';
+
+            try {
+                const meta = await fetchSpotifyOembedMetadata(rawUrl);
+                pendingFetchedSpotify = {
+                    mediaType: meta.mediaType,
+                    title: meta.title,
+                    subtitle: meta.subtitle,
+                    coverUrl: meta.coverUrl,
+                    url: rawUrl
+                };
+
+                const previewBox = document.getElementById('fetched-spotify-card-preview');
+                const coverEl = document.getElementById('fetched-spotify-cover');
+                document.getElementById('fetched-spotify-title').textContent = meta.title;
+                document.getElementById('fetched-spotify-subtitle').textContent = meta.subtitle;
+                if (meta.coverUrl) {
+                    coverEl.innerHTML = `<img src="${meta.coverUrl}" class="w-full h-full object-cover">`;
+                } else {
+                    coverEl.textContent = '♪';
+                }
+                previewBox.classList.remove('hidden');
+                showToast('Fetched! Click who sent it to send');
+            } catch (e) {
+                showToast('Unable to load Spotify link');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                lucide.createIcons();
+            }
+        }
+
+        async function sendFetchedSpotifyAs(senderRole) {
+            setSender(senderRole, true);
+            const input = document.getElementById('spotify-link-input');
+            const rawUrl = input.value.trim();
+
+            if (!pendingFetchedSpotify) {
+                if (!rawUrl || !rawUrl.includes('spotify.com')) {
+                    showToast('Fetch a Spotify link first');
+                    return;
+                }
+                pendingFetchedSpotify = await fetchSpotifyOembedMetadata(rawUrl);
+                pendingFetchedSpotify.url = rawUrl;
+            }
+
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = senderRole === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'spotify',
+                sender: senderRole,
+                mediaType: pendingFetchedSpotify.mediaType,
+                title: pendingFetchedSpotify.title,
+                subtitle: pendingFetchedSpotify.subtitle,
+                coverUrl: pendingFetchedSpotify.coverUrl,
+                url: pendingFetchedSpotify.url || rawUrl,
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false,
+                reaction: {
+                    enabled: false,
+                    themEmoji: '',
+                    meEmoji: ''
+                }
+            });
+
+            pendingFetchedSpotify = null;
+            input.value = '';
+            const previewBox = document.getElementById('fetched-spotify-card-preview');
+            if (previewBox) previewBox.classList.add('hidden');
+
+            persistState();
+            renderMessages();
+            showToast('Sent to chat');
         }
 
         function escapeHtml(str) {
@@ -1527,6 +1878,10 @@ Paste lyrics to see the full preview.</div>
 
             document.getElementById('header-recipient-name').textContent = partnerDisplay;
             document.getElementById('sender-them-label').textContent = `${partnerDisplay} (Left • Dark)`;
+            const linkThemLbl = document.getElementById('music-link-sender-them-label');
+            const customThemLbl = document.getElementById('music-custom-sender-them-label');
+            if (linkThemLbl) linkThemLbl.textContent = `${partnerDisplay} (Left • Dark)`;
+            if (customThemLbl) customThemLbl.textContent = `${partnerDisplay} (Left • Dark)`;
 
             const settingsAv = document.getElementById('settings-avatar-preview');
             const headerAv = document.getElementById('header-avatar');
@@ -1892,230 +2247,57 @@ Paste lyrics to see the full preview.</div>
             state.currentSender = sender;
             const meBtn = document.getElementById('sender-me-btn');
             const themBtn = document.getElementById('sender-them-btn');
+            const linkMeBtn = document.getElementById('music-link-sender-me-btn');
+            const linkThemBtn = document.getElementById('music-link-sender-them-btn');
+            const customMeBtn = document.getElementById('music-custom-sender-me-btn');
+            const customThemBtn = document.getElementById('music-custom-sender-them-btn');
             const receiptWrap = document.getElementById('composer-receipt-wrap');
 
+            const meActiveClass = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
+            const meInactiveClass = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+            const themActiveClass = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
+            const themInactiveClass = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+
             if (sender === 'me') {
-                meBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
-                themBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+                meBtn.className = meActiveClass;
+                themBtn.className = themInactiveClass;
+                if (linkMeBtn) linkMeBtn.className = meActiveClass;
+                if (linkThemBtn) linkThemBtn.className = themInactiveClass;
+                if (customMeBtn) customMeBtn.className = meActiveClass;
+                if (customThemBtn) customThemBtn.className = themInactiveClass;
                 receiptWrap.classList.remove('hidden');
             } else {
-                themBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-center gap-2 transition-all cursor-pointer';
-                meBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#242424] text-neutral-300 border border-white/10 flex items-center justify-center gap-2 transition-all cursor-pointer';
+                themBtn.className = themActiveClass;
+                meBtn.className = meInactiveClass;
+                if (linkThemBtn) linkThemBtn.className = themActiveClass;
+                if (linkMeBtn) linkMeBtn.className = meInactiveClass;
+                if (customThemBtn) customThemBtn.className = themActiveClass;
+                if (customMeBtn) customMeBtn.className = meInactiveClass;
                 receiptWrap.classList.add('hidden');
             }
 
             if (save) persistState();
+            refreshChatImageReplyOptions();
         }
 
-        function sendTextMessage() {
-            const input = document.getElementById('chat-text-input');
-            const text = input.value.trim();
-            if (!text) {
-                showToast('Please enter a message first');
-                return;
-            }
-
-            const timeVal = document.getElementById('message-time-input').value.trim();
-            const receiptVal = state.currentSender === 'me'
-                ? document.getElementById('message-receipt-select').value
-                : '';
-
-            state.messages.push({
-                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                type: 'text',
-                sender: state.currentSender,
-                text,
-                time: timeVal,
-                receipt: receiptVal,
-                edited: false,
-                unsent: false
+        function refreshChatImageReplyOptions() {
+            const sel = document.getElementById('chat-image-reply-select');
+            if (!sel) return;
+            const prevVal = sel.value;
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+            sel.innerHTML = '<option value="">None (Not a reply)</option>';
+            (state.messages || []).forEach((m) => {
+                if (m.unsent) return;
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                const who = m.sender === 'me' ? yourDisplay : partnerDisplay;
+                const summary = getMessageReplySummary(m);
+                opt.textContent = `${who}: ${summary.slice(0, 42)}${summary.length > 42 ? '…' : ''}`;
+                sel.appendChild(opt);
             });
-
-            input.value = '';
-            persistState();
-            renderMessages();
-        }
-
-        function normalizeImageToDataUrl(rawDataUrl, maxDim = 900) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    let w = img.naturalWidth || img.width;
-                    let h = img.naturalHeight || img.height;
-                    if (!w || !h) {
-                        resolve(rawDataUrl);
-                        return;
-                    }
-                    if (w > maxDim || h > maxDim) {
-                        const scale = Math.min(maxDim / w, maxDim / h);
-                        w = Math.round(w * scale);
-                        h = Math.round(h * scale);
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', 0.88));
-                };
-                img.onerror = () => resolve(rawDataUrl);
-                img.src = rawDataUrl;
-            });
-        }
-
-        function handleChatImageSelected(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            cropTargetRole = 'chat-photo';
-            document.getElementById('chat-image-filename').textContent = file.name;
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const cleanUrl = await normalizeImageToDataUrl(e.target.result, 1200);
-                openCropperWithImage(cleanUrl, 'square');
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        function clearPendingChatImage() {
-            pendingChatImageDataUrl = '';
-            document.getElementById('chat-image-filename').textContent = 'Choose photo from device (1:1 or 4:5)...';
-            document.getElementById('chat-image-preview-img').src = '';
-            document.getElementById('chat-image-preview-box').classList.add('hidden');
-            document.getElementById('chat-image-caption').value = '';
-        }
-
-        function sendImageMessage() {
-            if (!pendingChatImageDataUrl) {
-                showToast('Please choose a picture first');
-                return;
-            }
-
-            const caption = document.getElementById('chat-image-caption').value.trim();
-            const timeVal = document.getElementById('message-time-input').value.trim();
-            const receiptVal = state.currentSender === 'me'
-                ? document.getElementById('message-receipt-select').value
-                : '';
-
-            state.messages.push({
-                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                type: 'image',
-                sender: state.currentSender,
-                noteAuthor: state.currentSender,
-                imageUrl: pendingChatImageDataUrl,
-                caption,
-                time: timeVal,
-                receipt: receiptVal,
-                edited: false,
-                unsent: false,
-                reaction: {
-                    enabled: false,
-                    themEmoji: '',
-                    meEmoji: ''
-                }
-            });
-
-            clearPendingChatImage();
-            persistState();
-            renderMessages();
-        }
-
-        function parseSpotifyUrl(url) {
-            try {
-                const parsed = new URL(url.trim());
-                const parts = parsed.pathname.split('/').filter(Boolean);
-                const typeIdx = parts.findIndex(p => p === 'track' || p === 'playlist' || p === 'album' || p === 'episode');
-                if (typeIdx !== -1 && parts[typeIdx + 1]) {
-                    return {
-                        mediaType: parts[typeIdx],
-                        id: parts[typeIdx + 1]
-                    };
-                }
-            } catch (e) {
-                return null;
-            }
-            return null;
-        }
-
-        async function fetchSpotifyOembedMetadata(rawUrl) {
-            const parsed = parseSpotifyUrl(rawUrl);
-            const fallbackType = parsed && parsed.mediaType === 'playlist' ? 'playlist' : 'track';
-
-            try {
-                const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(rawUrl)}`;
-                const res = await fetch(oembedUrl);
-                if (res.ok) {
-                    const data = await res.json();
-                    return {
-                        title: data.title || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
-                        subtitle: data.author_name || (fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
-                        coverUrl: data.thumbnail_url || '',
-                        mediaType: fallbackType
-                    };
-                }
-            } catch (err) {
-                console.warn('oEmbed lookup fallback:', err);
-            }
-
-            return {
-                title: fallbackType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track',
-                subtitle: fallbackType === 'playlist' ? 'Shared Playlist' : 'Single Song',
-                coverUrl: '',
-                mediaType: fallbackType
-            };
-        }
-
-        async function fetchAndSendSpotifyLink() {
-            const input = document.getElementById('spotify-link-input');
-            const btn = document.getElementById('fetch-spotify-btn');
-            const rawUrl = input.value.trim();
-
-            if (!rawUrl || !rawUrl.includes('spotify.com')) {
-                showToast('Paste a valid open.spotify.com link');
-                return;
-            }
-
-            const origHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<span>Fetching...</span>';
-
-            try {
-                const meta = await fetchSpotifyOembedMetadata(rawUrl);
-                const timeVal = document.getElementById('message-time-input').value.trim();
-                const receiptVal = state.currentSender === 'me'
-                    ? document.getElementById('message-receipt-select').value
-                    : '';
-
-                state.messages.push({
-                    id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                    type: 'spotify',
-                    sender: state.currentSender,
-                    mediaType: meta.mediaType,
-                    title: meta.title,
-                    subtitle: meta.subtitle,
-                    coverUrl: meta.coverUrl,
-                    url: rawUrl,
-                    time: timeVal,
-                    receipt: receiptVal,
-                    edited: false,
-                    unsent: false,
-                    reaction: {
-                        enabled: false,
-                        themEmoji: '',
-                        meEmoji: ''
-                    }
-                });
-
-                input.value = '';
-                persistState();
-                renderMessages();
-                showToast('Added Spotify card to chat');
-            } catch (e) {
-                showToast('Unable to load Spotify link');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = origHtml;
-                lucide.createIcons();
+            if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+                sel.value = prevVal;
             }
         }
 
@@ -2147,25 +2329,52 @@ Paste lyrics to see the full preview.</div>
             }
         }
 
-        function handleCustomMediaCover(event) {
+        function handleChatImageSelected(event) {
             const file = event.target.files[0];
             if (!file) return;
-            document.getElementById('custom-media-cover-label').textContent = file.name;
+            cropTargetRole = 'chat-photo';
+            document.getElementById('chat-image-filename').textContent = file.name;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                state.pendingTrackCoverUrl = await normalizeImageToDataUrl(e.target.result, 500);
+                const cleanUrl = await normalizeImageToDataUrl(e.target.result, 1200);
+                openCropperWithImage(cleanUrl, 'square');
             };
             reader.readAsDataURL(file);
             event.target.value = '';
         }
 
-        function sendCustomMediaCard() {
-            const mediaType = document.getElementById('custom-media-type').value;
-            const title = document.getElementById('custom-media-title').value.trim();
-            const subtitle = document.getElementById('custom-media-subtitle').value.trim();
+        function normalizeImageToDataUrl(rawDataUrl, maxDim = 900) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (!w || !h) {
+                        resolve(rawDataUrl);
+                        return;
+                    }
+                    if (w > maxDim || h > maxDim) {
+                        const scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.88));
+                };
+                img.onerror = () => resolve(rawDataUrl);
+                img.src = rawDataUrl;
+            });
+        }
 
-            if (!title) {
-                showToast('Enter a song or playlist title');
+        function sendTextMessage() {
+            const input = document.getElementById('chat-text-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('Please enter a message first');
                 return;
             }
 
@@ -2176,13 +2385,64 @@ Paste lyrics to see the full preview.</div>
 
             state.messages.push({
                 id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                type: 'spotify',
+                type: 'text',
                 sender: state.currentSender,
-                mediaType,
-                title,
-                subtitle: subtitle || (mediaType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track'),
-                coverUrl: state.pendingTrackCoverUrl || '',
-                url: '',
+                text,
+                time: timeVal,
+                receipt: receiptVal,
+                edited: false,
+                unsent: false
+            });
+
+            input.value = '';
+            persistState();
+            renderMessages();
+        }
+
+        function clearPendingChatImage() {
+            pendingChatImageDataUrl = '';
+            document.getElementById('chat-image-filename').textContent = 'Choose photo from device (1:1 or 4:5)...';
+            document.getElementById('chat-image-preview-img').src = '';
+            document.getElementById('chat-image-preview-box').classList.add('hidden');
+            document.getElementById('chat-image-caption').value = '';
+            const repSel = document.getElementById('chat-image-reply-select');
+            if (repSel) repSel.value = '';
+        }
+
+        function sendImageMessage() {
+            if (!pendingChatImageDataUrl) {
+                showToast('Please choose a picture first');
+                return;
+            }
+
+            const caption = document.getElementById('chat-image-caption').value.trim();
+            const timeVal = document.getElementById('message-time-input').value.trim();
+            const receiptVal = state.currentSender === 'me'
+                ? document.getElementById('message-receipt-select').value
+                : '';
+
+            let replyTo = null;
+            const repSel = document.getElementById('chat-image-reply-select');
+            if (repSel && repSel.value) {
+                const refMsg = state.messages.find(m => m.id === repSel.value);
+                if (refMsg) {
+                    replyTo = {
+                        targetId: refMsg.id,
+                        targetSender: refMsg.sender,
+                        previewText: getMessageReplySummary(refMsg),
+                        previewImageUrl: refMsg.type === 'image' ? refMsg.imageUrl : ''
+                    };
+                }
+            }
+
+            state.messages.push({
+                id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: 'image',
+                sender: state.currentSender,
+                noteAuthor: state.currentSender,
+                imageUrl: pendingChatImageDataUrl,
+                caption,
+                replyTo,
                 time: timeVal,
                 receipt: receiptVal,
                 edited: false,
@@ -2194,11 +2454,7 @@ Paste lyrics to see the full preview.</div>
                 }
             });
 
-            document.getElementById('custom-media-title').value = '';
-            document.getElementById('custom-media-subtitle').value = '';
-            state.pendingTrackCoverUrl = '';
-            document.getElementById('custom-media-cover-label').textContent = 'Cover Image';
-
+            clearPendingChatImage();
             persistState();
             renderMessages();
         }
@@ -2208,9 +2464,10 @@ Paste lyrics to see the full preview.</div>
             list.innerHTML = '';
 
             const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
             const partnerInitial = partnerDisplay.charAt(0).toUpperCase();
 
-            state.messages.forEach((msg) => {
+            state.messages.forEach((msg, msgIdx) => {
                 const isMe = msg.sender === 'me';
                 const row = document.createElement('div');
                 row.className = `flex items-end gap-2 min-w-0 ${isMe ? 'justify-end' : 'justify-start'}`;
@@ -2229,9 +2486,31 @@ Paste lyrics to see the full preview.</div>
                 const quickActions = document.createElement('div');
                 quickActions.className = `msg-quick-actions flex items-center gap-1 self-center shrink-0 ${isMe ? 'order-first' : 'order-last'}`;
 
+                const upQuickBtn = document.createElement('button');
+                upQuickBtn.type = 'button';
+                upQuickBtn.title = 'Move Up';
+                upQuickBtn.disabled = msgIdx === 0;
+                upQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-[#2e2e2e] disabled:opacity-30 text-[10px] text-neutral-300 border border-white/10 cursor-pointer';
+                upQuickBtn.textContent = '↑';
+                upQuickBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    moveMessageById(msg.id, -1);
+                };
+
+                const downQuickBtn = document.createElement('button');
+                downQuickBtn.type = 'button';
+                downQuickBtn.title = 'Move Down';
+                downQuickBtn.disabled = msgIdx === state.messages.length - 1;
+                downQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-[#2e2e2e] disabled:opacity-30 text-[10px] text-neutral-300 border border-white/10 cursor-pointer';
+                downQuickBtn.textContent = '↓';
+                downQuickBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    moveMessageById(msg.id, 1);
+                };
+
                 const editQuickBtn = document.createElement('button');
                 editQuickBtn.type = 'button';
-                editQuickBtn.title = 'Edit / Unsend';
+                editQuickBtn.title = 'Edit / Reply / Sender / Unsend';
                 editQuickBtn.className = 'px-1.5 py-0.5 rounded bg-[#202020] hover:bg-[#2e2e2e] text-[10px] text-neutral-300 border border-white/10 cursor-pointer';
                 editQuickBtn.textContent = msg.unsent ? 'Restore' : 'Edit';
                 editQuickBtn.onclick = (e) => {
@@ -2249,6 +2528,8 @@ Paste lyrics to see the full preview.</div>
                     deleteMessageById(msg.id);
                 };
 
+                quickActions.appendChild(upQuickBtn);
+                quickActions.appendChild(downQuickBtn);
                 quickActions.appendChild(editQuickBtn);
                 quickActions.appendChild(delQuickBtn);
                 row.appendChild(quickActions);
@@ -2257,16 +2538,56 @@ Paste lyrics to see the full preview.</div>
                 bubbleCol.className = `flex flex-col max-w-[78%] min-w-0 cursor-pointer ${isMe ? 'items-end' : 'items-start'}`;
                 bubbleCol.onclick = () => openMessageModal(msg.id);
 
+                if (!msg.unsent && msg.replyTo && (msg.replyTo.previewText || msg.replyTo.previewImageUrl || msg.replyTo.targetId)) {
+                    let targetSender = msg.replyTo.targetSender || 'them';
+                    let previewSnippet = msg.replyTo.previewText || '';
+                    let previewThumb = msg.replyTo.previewImageUrl || '';
+                    if (msg.replyTo.targetId) {
+                        const refMsg = state.messages.find(m => m.id === msg.replyTo.targetId);
+                        if (refMsg) {
+                            targetSender = refMsg.sender;
+                            previewSnippet = getMessageReplySummary(refMsg);
+                            previewThumb = refMsg.type === 'image' ? (refMsg.imageUrl || '') : '';
+                        }
+                    }
+
+                    if (previewSnippet || previewThumb) {
+                        const displaySnippet = previewSnippet || 'Photo';
+                        const targetName = targetSender === 'me' ? yourDisplay : partnerDisplay;
+                        const headerLabel = isMe
+                            ? (targetSender === 'me' ? 'You replied to yourself' : `You replied to ${targetName}`)
+                            : (targetSender === 'me' ? `${partnerDisplay} replied to you` : `${partnerDisplay} replied to themselves`);
+
+                        const replyBox = document.createElement('div');
+                        replyBox.className = `mb-0.5 max-w-[92%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+                        const connectorSvg = isMe
+                            ? `<svg class="w-3 h-3 text-neutral-500 shrink-0 mt-0.5" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 1v5.5a3 3 0 0 1-3 3H2.5"/><path d="m5 7-2.5 2.5L5 12"/></svg>`
+                            : `<svg class="w-3 h-3 text-neutral-500 shrink-0 mt-0.5" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1v5.5a3 3 0 0 0 3 3h8.5"/><path d="m11 7 2.5 2.5L11 12"/></svg>`;
+                        const thumbHtml = previewThumb
+                            ? `<img src="${previewThumb}" alt="Replied photo" class="w-5 h-5 rounded object-cover border border-white/10 shrink-0">`
+                            : '';
+                        replyBox.innerHTML = `
+                            <span class="text-[9px] text-neutral-500 px-0.5 leading-none mb-0.5 truncate max-w-full">${escapeHtml(headerLabel)}</span>
+                            <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse text-right' : 'flex-row text-left'}">
+                                ${connectorSvg}
+                                ${thumbHtml}
+                                <span class="text-[10px] text-neutral-400 leading-tight truncate max-w-[175px]">${escapeHtml(displaySnippet)}</span>
+                            </div>
+                        `;
+                        bubbleCol.appendChild(replyBox);
+                    }
+                }
+
                 if (msg.unsent) {
                     const unsentBubble = document.createElement('div');
-                    unsentBubble.className = `px-3.5 py-2 rounded-2xl border border-white/10 italic text-xs text-neutral-400 max-w-full chat-text-wrap ${
+                    unsentBubble.className = `w-fit px-3.5 py-2 rounded-2xl border border-white/10 italic text-xs text-neutral-400 max-w-full chat-text-wrap ${
                         isMe ? 'bg-[#1a1a1a] rounded-br-sm' : 'bg-[#1c1c1c] rounded-bl-sm'
                     }`;
                     unsentBubble.textContent = isMe ? 'You unsent a message' : `${partnerDisplay} unsent a message`;
                     bubbleCol.appendChild(unsentBubble);
                 } else if (msg.type === 'text') {
                     const bubble = document.createElement('div');
-                    bubble.className = `px-3.5 py-2.5 rounded-2xl text-[13px] leading-[1.38] max-w-full chat-text-wrap ${
+                    bubble.className = `w-fit px-3.5 py-2 rounded-2xl text-[13px] leading-[1.38] max-w-full whitespace-pre-wrap break-words ${
                         isMe
                             ? 'bg-spotify-green text-black font-medium rounded-br-sm'
                             : 'bg-spotify-bubbleThem text-white rounded-bl-sm'
@@ -2310,11 +2631,12 @@ Paste lyrics to see the full preview.</div>
 
                     const infoBox = document.createElement('div');
                     infoBox.className = 'min-w-0 flex-1 flex flex-col';
-                    const badgeText = msg.mediaType === 'playlist' ? 'SPOTIFY PLAYLIST' : 'SPOTIFY TRACK';
+                    const defaultBadge = msg.mediaType === 'playlist' ? 'SPOTIFY PLAYLIST' : 'SPOTIFY TRACK';
+                    const badgeText = (msg.customLabel || '').trim() || defaultBadge;
                     infoBox.innerHTML = `
                         <span class="text-[12px] font-bold text-white leading-[1.3] truncate">${escapeHtml(msg.title)}</span>
                         <span class="text-[11px] text-neutral-400 leading-[1.3] truncate mt-0.5">${escapeHtml(msg.subtitle)}</span>
-                        <span class="text-[9px] font-bold tracking-wider text-spotify-green uppercase mt-1 leading-[1.2]">${badgeText}</span>
+                        <span class="text-[9px] font-bold tracking-wider text-spotify-green uppercase mt-1 leading-[1.2]">${escapeHtml(badgeText)}</span>
                     `;
 
                     card.appendChild(coverBox);
@@ -2370,6 +2692,121 @@ Paste lyrics to see the full preview.</div>
                 row.appendChild(bubbleCol);
                 list.appendChild(row);
             });
+            refreshChatImageReplyOptions();
+        }
+
+        function getMessageReplySummary(m) {
+            if (!m) return '';
+            if (m.unsent) return 'Unsent message';
+            if (m.type === 'text') return m.text || '';
+            if (m.type === 'image') return m.caption ? `Photo: ${m.caption}` : 'Sent a photo';
+            if (m.type === 'spotify') return `${m.mediaType === 'playlist' ? 'Playlist' : 'Song'}: ${m.title}`;
+            return 'Message';
+        }
+
+        function syncModalSenderButtons(sender) {
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const meBtn = document.getElementById('modal-sender-me-btn');
+            const themBtn = document.getElementById('modal-sender-them-btn');
+            const themLbl = document.getElementById('modal-sender-them-label');
+            if (themLbl) themLbl.textContent = `${partnerDisplay} (Left)`;
+
+            if (sender === 'me') {
+                meBtn.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-spotify-green text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+                themBtn.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#2a2a2a] text-neutral-300 border border-white/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+            } else {
+                themBtn.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+                meBtn.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-[#2a2a2a] text-neutral-300 border border-white/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+            }
+        }
+
+        function toggleModalMessageSender(newSender) {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg) return;
+            msg.sender = newSender;
+            if (msg.type === 'image') {
+                msg.noteAuthor = newSender;
+            }
+            if (newSender !== 'me') {
+                msg.receipt = '';
+            }
+            persistState();
+            renderMessages();
+            openMessageModal(msg.id);
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            showToast(`Switched sender to ${newSender === 'me' ? 'You' : partnerDisplay}`);
+        }
+
+        function moveMessageById(id, direction) {
+            const idx = state.messages.findIndex(m => m.id === id);
+            if (idx === -1) return;
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= state.messages.length) return;
+            const [moved] = state.messages.splice(idx, 1);
+            state.messages.splice(targetIdx, 0, moved);
+            persistState();
+            renderMessages();
+        }
+
+        function moveModalMessage(direction) {
+            if (!activeModalMessageId) return;
+            moveMessageById(activeModalMessageId, direction);
+            openMessageModal(activeModalMessageId);
+            showToast(direction < 0 ? 'Moved message up' : 'Moved message down');
+        }
+
+        function onModalReplySelectChange(val) {
+            const customWrap = document.getElementById('modal-custom-reply-wrap');
+            customWrap.classList.toggle('hidden', val !== '__custom__');
+        }
+
+        let modalCustomReplyPhotoDataUrl = '';
+
+        function handleModalCustomReplyPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                modalCustomReplyPhotoDataUrl = await normalizeImageToDataUrl(e.target.result, 400);
+                const prevBox = document.getElementById('modal-custom-reply-photo-preview');
+                const prevImg = document.getElementById('modal-custom-reply-photo-img');
+                if (prevImg) prevImg.src = modalCustomReplyPhotoDataUrl;
+                if (prevBox) prevBox.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function clearModalCustomReplyPhoto() {
+            modalCustomReplyPhotoDataUrl = '';
+            const prevBox = document.getElementById('modal-custom-reply-photo-preview');
+            const prevImg = document.getElementById('modal-custom-reply-photo-img');
+            if (prevImg) prevImg.src = '';
+            if (prevBox) prevBox.classList.add('hidden');
+        }
+
+        function buildReplyObjectFromModal() {
+            const selVal = document.getElementById('modal-reply-select').value;
+            if (!selVal) return null;
+            if (selVal === '__custom__') {
+                const author = document.getElementById('modal-custom-reply-author').value || 'them';
+                const text = document.getElementById('modal-custom-reply-text').value.trim();
+                if (!text && !modalCustomReplyPhotoDataUrl) return null;
+                return {
+                    targetId: '',
+                    targetSender: author,
+                    previewText: text || 'Photo',
+                    previewImageUrl: modalCustomReplyPhotoDataUrl || ''
+                };
+            }
+            const refMsg = state.messages.find(m => m.id === selVal);
+            if (!refMsg) return null;
+            return {
+                targetId: refMsg.id,
+                targetSender: refMsg.sender,
+                previewText: getMessageReplySummary(refMsg),
+                previewImageUrl: refMsg.type === 'image' ? (refMsg.imageUrl || '') : ''
+            };
         }
 
         function openMessageModal(id) {
@@ -2379,6 +2816,7 @@ Paste lyrics to see the full preview.</div>
             activeModalMessageId = id;
             const modal = document.getElementById('message-action-modal');
             const editGroup = document.getElementById('modal-edit-text-group');
+            const spotifyGroup = document.getElementById('modal-spotify-card-group');
             const photoReactionGroup = document.getElementById('modal-photo-reaction-group');
             const reactionEnabledCheckbox = document.getElementById('modal-reaction-enabled');
             const reactionThemInput = document.getElementById('modal-reaction-them-emoji');
@@ -2390,6 +2828,79 @@ Paste lyrics to see the full preview.</div>
             const receiptSelect = document.getElementById('modal-edit-receipt');
             const unsendLabel = document.getElementById('modal-unsend-label');
 
+            if (spotifyGroup) {
+                if (msg.type === 'spotify' && !msg.unsent) {
+                    spotifyGroup.classList.remove('hidden');
+                    document.getElementById('modal-spotify-title').value = msg.title || '';
+                    document.getElementById('modal-spotify-subtitle').value = msg.subtitle || '';
+                    document.getElementById('modal-spotify-label').value = msg.customLabel || (msg.mediaType === 'playlist' ? 'SPOTIFY PLAYLIST' : 'SPOTIFY TRACK');
+                    document.getElementById('modal-spotify-cover').value = msg.coverUrl || '';
+                } else {
+                    spotifyGroup.classList.add('hidden');
+                }
+            }
+
+            syncModalSenderButtons(msg.sender);
+
+            const msgIndex = state.messages.findIndex(m => m.id === id);
+            const upBtn = document.getElementById('modal-move-up-btn');
+            const downBtn = document.getElementById('modal-move-down-btn');
+            if (upBtn) upBtn.disabled = msgIndex <= 0;
+            if (downBtn) downBtn.disabled = msgIndex === -1 || msgIndex >= state.messages.length - 1;
+
+            const replySelect = document.getElementById('modal-reply-select');
+            const customReplyWrap = document.getElementById('modal-custom-reply-wrap');
+            const customReplyAuthor = document.getElementById('modal-custom-reply-author');
+            const customReplyText = document.getElementById('modal-custom-reply-text');
+            const partnerDisplay = (state.recipientName || '').trim() || 'Partner';
+            const yourDisplay = (state.yourName || '').trim() || 'You';
+
+            customReplyAuthor.options[0].textContent = `Replied to ${partnerDisplay}'s message`;
+            customReplyAuthor.options[1].textContent = `Replied to ${yourDisplay}'s message`;
+
+            replySelect.innerHTML = '<option value="">None (Not a reply)</option>';
+            state.messages.forEach((other) => {
+                if (other.id === id) return;
+                const opt = document.createElement('option');
+                opt.value = other.id;
+                const who = other.sender === 'me' ? yourDisplay : partnerDisplay;
+                const summary = getMessageReplySummary(other);
+                opt.textContent = `${who}: ${summary.slice(0, 42)}${summary.length > 42 ? '…' : ''}`;
+                replySelect.appendChild(opt);
+            });
+            const customOpt = document.createElement('option');
+            customOpt.value = '__custom__';
+            customOpt.textContent = 'Custom quoted reply text or photo...';
+            replySelect.appendChild(customOpt);
+
+            if (msg.replyTo && (msg.replyTo.targetId || msg.replyTo.previewText || msg.replyTo.previewImageUrl)) {
+                if (msg.replyTo.targetId && state.messages.some(m => m.id === msg.replyTo.targetId)) {
+                    replySelect.value = msg.replyTo.targetId;
+                    customReplyWrap.classList.add('hidden');
+                    customReplyText.value = '';
+                    clearModalCustomReplyPhoto();
+                } else {
+                    replySelect.value = '__custom__';
+                    customReplyWrap.classList.remove('hidden');
+                    customReplyAuthor.value = msg.replyTo.targetSender || 'them';
+                    customReplyText.value = msg.replyTo.previewText || '';
+                    modalCustomReplyPhotoDataUrl = msg.replyTo.previewImageUrl || '';
+                    const prevBox = document.getElementById('modal-custom-reply-photo-preview');
+                    const prevImg = document.getElementById('modal-custom-reply-photo-img');
+                    if (modalCustomReplyPhotoDataUrl && prevImg && prevBox) {
+                        prevImg.src = modalCustomReplyPhotoDataUrl;
+                        prevBox.classList.remove('hidden');
+                    } else {
+                        clearModalCustomReplyPhoto();
+                    }
+                }
+            } else {
+                replySelect.value = '';
+                customReplyWrap.classList.add('hidden');
+                customReplyText.value = '';
+                clearModalCustomReplyPhoto();
+            }
+
             timeInput.value = msg.time || '';
             receiptSelect.value = msg.receipt || '';
             receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
@@ -2398,7 +2909,7 @@ Paste lyrics to see the full preview.</div>
             if (msg.type === 'text' && !msg.unsent) {
                 editGroup.classList.remove('hidden');
                 textarea.value = msg.text;
-                editedCheckbox.checked = true;
+                editedCheckbox.checked = !!msg.edited;
             } else {
                 editGroup.classList.add('hidden');
             }
@@ -2438,6 +2949,36 @@ Paste lyrics to see the full preview.</div>
             activeModalMessageId = null;
         }
 
+        function saveSpotifyCardDetails() {
+            const msg = state.messages.find(m => m.id === activeModalMessageId);
+            if (!msg || msg.type !== 'spotify') return;
+
+            const newTitle = document.getElementById('modal-spotify-title').value.trim();
+            const newSubtitle = document.getElementById('modal-spotify-subtitle').value.trim();
+            const newLabel = document.getElementById('modal-spotify-label').value.trim();
+            const newCover = document.getElementById('modal-spotify-cover').value.trim();
+
+            if (!newTitle) {
+                showToast('Title cannot be empty');
+                return;
+            }
+
+            msg.title = newTitle;
+            msg.subtitle = newSubtitle || (msg.mediaType === 'playlist' ? 'Spotify Playlist' : 'Spotify Track');
+            msg.customLabel = newLabel;
+            msg.coverUrl = newCover;
+            msg.time = document.getElementById('modal-edit-time').value.trim();
+            msg.replyTo = buildReplyObjectFromModal();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
+
+            persistState();
+            renderMessages();
+            closeMessageModal();
+            showToast('Updated song / playlist details');
+        }
+
         function saveEditedMessage() {
             const msg = state.messages.find(m => m.id === activeModalMessageId);
             if (!msg || msg.type !== 'text') return;
@@ -2451,6 +2992,7 @@ Paste lyrics to see the full preview.</div>
             msg.text = newText;
             msg.edited = document.getElementById('modal-edited-checkbox').checked;
             msg.time = document.getElementById('modal-edit-time').value.trim();
+            msg.replyTo = buildReplyObjectFromModal();
             if (msg.sender === 'me') {
                 msg.receipt = document.getElementById('modal-edit-receipt').value;
             }
@@ -2466,6 +3008,7 @@ Paste lyrics to see the full preview.</div>
             if (!msg) return;
 
             msg.time = document.getElementById('modal-edit-time').value.trim();
+            msg.replyTo = buildReplyObjectFromModal();
             if (msg.sender === 'me') {
                 msg.receipt = document.getElementById('modal-edit-receipt').value;
             }
@@ -2877,11 +3420,63 @@ Paste lyrics to see the full preview.</div>
 
         let pendingRenderedMockupDataUrl = '';
         let pendingRenderedMockupFilename = '';
+        let pendingRenderedIsLyrics = false;
+
+        function updatePreviewCornerCurve(val) {
+            const radius = Math.max(0, parseInt(val, 10) || 0);
+            const valEl = document.getElementById('preview-corner-value');
+            const previewImg = document.getElementById('mockup-preview-img');
+            if (valEl) valEl.textContent = `${radius}px`;
+            if (previewImg) {
+                previewImg.style.borderRadius = `${radius}px`;
+            }
+        }
 
         function closeMockupPreviewModal() {
             const modal = document.getElementById('mockup-preview-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        async function applyCornerRadiusToDataUrl(dataUrl, radiusPx, isLyricsMode) {
+            const r = Math.max(0, parseInt(radiusPx, 10) || 0);
+            if (!r) return dataUrl;
+
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const w = img.naturalWidth || img.width;
+                    const h = img.naturalHeight || img.height;
+                    if (!w || !h) {
+                        resolve(dataUrl);
+                        return;
+                    }
+                    const scaledR = Math.min(r * 3, Math.floor(Math.min(w, h) / 2));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, w, h);
+
+                    ctx.beginPath();
+                    ctx.moveTo(scaledR, 0);
+                    ctx.lineTo(w - scaledR, 0);
+                    ctx.quadraticCurveTo(w, 0, w, scaledR);
+                    ctx.lineTo(w, h - scaledR);
+                    ctx.quadraticCurveTo(w, h, w - scaledR, h);
+                    ctx.lineTo(scaledR, h);
+                    ctx.quadraticCurveTo(0, h, 0, h - scaledR);
+                    ctx.lineTo(0, scaledR);
+                    ctx.quadraticCurveTo(0, 0, scaledR, 0);
+                    ctx.closePath();
+                    ctx.clip();
+
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
         }
 
         async function confirmSaveRenderedMockup() {
@@ -2892,7 +3487,11 @@ Paste lyrics to see the full preview.</div>
             confirmBtn.textContent = 'Saving...';
 
             try {
-                const res = await fetch(pendingRenderedMockupDataUrl);
+                const slider = document.getElementById('preview-corner-slider');
+                const radiusVal = slider ? parseInt(slider.value, 10) || 0 : 0;
+                const finalDataUrl = await applyCornerRadiusToDataUrl(pendingRenderedMockupDataUrl, radiusVal, pendingRenderedIsLyrics);
+
+                const res = await fetch(finalDataUrl);
                 const blob = await res.blob();
                 const fileName = pendingRenderedMockupFilename || `spotify-dm-mockup-${Date.now()}.png`;
                 const file = new File([blob], fileName, { type: 'image/png' });
@@ -2906,7 +3505,7 @@ Paste lyrics to see the full preview.</div>
                 } else {
                     const link = document.createElement('a');
                     link.download = fileName;
-                    link.href = pendingRenderedMockupDataUrl;
+                    link.href = finalDataUrl;
                     link.click();
                     showToast('Mockup image saved');
                 }
@@ -2922,18 +3521,23 @@ Paste lyrics to see the full preview.</div>
 
         async function saveMockupAsImage() {
             const isLyricsMode = currentActiveTab === 'lyrics';
+            pendingRenderedIsLyrics = isLyricsMode;
             const target = document.getElementById(isLyricsMode ? 'lyrics-preview-card' : 'mockup-capture-target');
             const btn = document.getElementById('save-mockup-btn');
             const origHtml = btn.innerHTML;
             const prevBoxShadow = target.style.boxShadow;
+            const prevBorder = target.style.border;
+            const prevBorderRadius = target.style.borderRadius;
             const prevOpacity = target.style.opacity;
 
             btn.disabled = true;
             btn.innerHTML = '<span>Rendering...</span>';
             target.classList.add('exporting');
-            if (isLyricsMode) {
-                target.style.boxShadow = 'none';
-                target.style.opacity = '1';
+            target.style.boxShadow = 'none';
+            target.style.opacity = '1';
+            if (!isLyricsMode) {
+                target.style.border = 'none';
+                target.style.borderRadius = '0px';
             }
 
             try {
@@ -2957,15 +3561,16 @@ Paste lyrics to see the full preview.</div>
                         maxWidth: 'none',
                         transform: 'none',
                         opacity: '1',
-                        ...(isLyricsMode ? { boxShadow: 'none' } : {})
+                        boxShadow: 'none',
+                        ...(isLyricsMode ? {} : { border: 'none', borderRadius: '0px' })
                     }
                 });
 
                 target.classList.remove('exporting');
-                if (isLyricsMode) {
-                    target.style.boxShadow = prevBoxShadow;
-                    target.style.opacity = prevOpacity;
-                }
+                target.style.boxShadow = prevBoxShadow;
+                target.style.border = prevBorder;
+                target.style.borderRadius = prevBorderRadius;
+                target.style.opacity = prevOpacity;
 
                 pendingRenderedMockupDataUrl = dataUrl;
                 pendingRenderedMockupFilename = isLyricsMode
@@ -2980,6 +3585,16 @@ Paste lyrics to see the full preview.</div>
                         ? `All ${totalImgs} picture(s) checked & ready`
                         : 'Mockup rendered & ready');
 
+                const cornerControl = document.getElementById('preview-corner-control');
+                const cornerSlider = document.getElementById('preview-corner-slider');
+                if (cornerControl) {
+                    cornerControl.classList.toggle('hidden', isLyricsMode);
+                }
+                if (cornerSlider) {
+                    cornerSlider.value = '0';
+                }
+                updatePreviewCornerCurve(0);
+
                 const previewImg = document.getElementById('mockup-preview-img');
                 previewImg.src = dataUrl;
 
@@ -2989,10 +3604,10 @@ Paste lyrics to see the full preview.</div>
                 lucide.createIcons();
             } catch (err) {
                 target.classList.remove('exporting');
-                if (isLyricsMode) {
-                    target.style.boxShadow = prevBoxShadow;
-                    target.style.opacity = prevOpacity;
-                }
+                target.style.boxShadow = prevBoxShadow;
+                target.style.border = prevBorder;
+                target.style.borderRadius = prevBorderRadius;
+                target.style.opacity = prevOpacity;
                 console.error('Export error:', err);
                 showToast('Could not render preview');
             } finally {
@@ -3154,7 +3769,7 @@ Paste lyrics to see the full preview.</div>
                 updateLyricsPreview();
                 status.textContent = resolvedArtist
                     ? 'Song title, artist, and cover art autofilled. You can still edit any field before saving.'
-                    : 'Song details and cover art loaded. You can type or edit the artist name anytime.';
+                    : 'Song title and cover art loaded. You can type or edit the artist name manually.';
             } catch(e) {
                 status.textContent='Spotify could not return metadata in this browser. You can still fill in the song details manually; try opening a public track link.';
             }
