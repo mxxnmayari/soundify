@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Comfortaa:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@600;700&family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -562,28 +562,16 @@
                         <div>
                             <label class="block text-[10px] text-neutral-400 mb-1">Layout</label>
                             <select id="lyrics-layout" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
-                                <option value="spotify">Spotify share (Default)</option>
+                                <option value="spotify">Spotify share</option>
                                 <option value="karaoke">Karaoke focus</option>
                                 <option value="minimal">Minimal</option>
                                 <option value="card">Rounded card</option>
-                                <option value="quote">Editorial quote</option>
-                                <option value="vinyl">Vinyl sleeve</option>
-                                <option value="polaroid">Polaroid frame</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-[10px] text-neutral-400 mb-1">Font</label>
                             <select id="lyrics-font" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                                 <option value="Inter, Arial, sans-serif">Inter / Spotify</option>
-                                <option value="'Quicksand', sans-serif">Quicksand</option>
-                                <option value="'Comfortaa', cursive">Comfortaa</option>
-                                <option value="'Sniglet', cursive">Sniglet</option>
-                                <option value="'Nunito', sans-serif">Nunito</option>
-                                <option value="'Fraunces', serif">Fraunces</option>
-                                <option value="'Fredoka', sans-serif">Fredoka</option>
-                                <option value="'Caveat', cursive">Caveat</option>
-                                <option value="'Pacifico', cursive">Pacifico</option>
-                                <option value="'Playfair Display', serif">Playfair Display</option>
                                 <option value="Arial, sans-serif">Arial</option>
                                 <option value="Georgia, serif">Georgia</option>
                                 <option value="'Courier New', monospace">Monospace</option>
@@ -591,32 +579,10 @@
                             </select>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[10px] text-neutral-400 mb-1">Background Style</label>
-                            <select id="lyrics-bg-mode" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
-                                <option value="solid">Solid Color</option>
-                                <option value="gradient">Gradient</option>
-                            </select>
-                        </div>
-                        <div id="lyrics-gradient-dir-wrap" class="hidden">
-                            <label class="block text-[10px] text-neutral-400 mb-1">Gradient Direction</label>
-                            <select id="lyrics-gradient-dir" onchange="updateLyricsPreview()" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
-                                <option value="180deg">Top to Bottom</option>
-                                <option value="135deg">Diagonal (↘)</option>
-                                <option value="45deg">Diagonal (↗)</option>
-                                <option value="90deg">Left to Right</option>
-                            </select>
-                        </div>
-                    </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] text-neutral-400 mb-1">Background</label>
                             <input id="lyrics-bg-color" type="color" value="#7c151c" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1 cursor-pointer">
-                        </div>
-                        <div id="lyrics-bg-color-2-wrap" class="hidden">
-                            <label class="block text-[10px] text-neutral-400 mb-1">Gradient End</label>
-                            <input id="lyrics-bg-color-2" type="color" value="#1e1b4b" oninput="updateLyricsPreview()" class="w-full h-9 rounded-lg bg-[#242424] p-1 cursor-pointer">
                         </div>
                         <div>
                             <label class="block text-[10px] text-neutral-400 mb-1">Text</label>
@@ -677,21 +643,18 @@
                 </div>
                 <div id="lyrics-preview-card" class="w-full overflow-hidden shadow-2xl" style="background:#7c151c;color:#ffffff;border-radius:24px;font-family:Inter,Arial,sans-serif">
                     <div id="lyrics-preview-inner" class="p-6 flex flex-col gap-6">
-                        <div id="lyrics-preview-header" class="flex items-center gap-3.5">
+                        <div class="flex items-center gap-3.5">
                             <div id="lyrics-preview-cover" class="w-12 h-12 rounded-md bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold">♫</div>
-                            <div id="lyrics-preview-meta" class="min-w-0 flex-1">
+                            <div class="min-w-0 flex-1">
                                 <div id="lyrics-preview-title" class="font-bold text-[15px] leading-tight truncate">Song title</div>
                                 <div id="lyrics-preview-artist" class="text-[13px] font-medium opacity-90 truncate mt-1">Song</div>
                                 <div id="lyrics-preview-album" class="hidden text-[11px] opacity-75 truncate mt-0.5"></div>
                             </div>
                         </div>
                         <div id="lyrics-preview-divider" class="hidden h-px bg-white/15"></div>
-                        <div id="lyrics-preview-text-box" class="flex flex-col">
-                            <span id="lyrics-quote-mark" class="hidden text-4xl font-serif leading-none opacity-45 mb-1">“</span>
-                            <div id="lyrics-preview-text" class="whitespace-pre-wrap break-words font-bold tracking-[-0.025em]" style="font-size:32px;line-height:1.15;text-align:left">Your lyrics will appear here.
+                        <div id="lyrics-preview-text" class="whitespace-pre-wrap break-words font-bold tracking-[-0.025em]" style="font-size:32px;line-height:1.15;text-align:left">Your lyrics will appear here.
 
 Paste lyrics to see the full preview.</div>
-                        </div>
                         <div id="lyrics-preview-footer" class="pt-1 flex items-center gap-2 text-white">
                             <svg class="w-6 h-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
@@ -3730,134 +3693,30 @@ Paste lyrics to see the full preview.</div>
             const val = id => document.getElementById(id)?.value ?? '';
             const card = document.getElementById('lyrics-preview-card');
             const inner = document.getElementById('lyrics-preview-inner');
-            const header = document.getElementById('lyrics-preview-header');
-            const meta = document.getElementById('lyrics-preview-meta');
-            const cover = document.getElementById('lyrics-preview-cover');
-            const divider = document.getElementById('lyrics-preview-divider');
-            const textBox = document.getElementById('lyrics-preview-text-box');
-            const quoteMark = document.getElementById('lyrics-quote-mark');
             const layout = val('lyrics-layout') || 'spotify';
-            const bgMode = val('lyrics-bg-mode') || 'solid';
             const bg = val('lyrics-bg-color') || '#7c151c';
-            const bg2 = val('lyrics-bg-color-2') || '#1e1b4b';
-            const gradDir = val('lyrics-gradient-dir') || '180deg';
             const fg = val('lyrics-text-color') || '#ffffff';
             const accent = val('lyrics-accent-color') || '#ffffff';
             const radius = Number(val('lyrics-radius') || 24);
             const size = Number(val('lyrics-size') || 32);
-            const align = val('lyrics-align') || 'left';
             const artistName = val('lyrics-song-artist').trim();
             const albumName = val('lyrics-song-album').trim();
 
-            const isGradient = bgMode === 'gradient';
-            const dirWrap = document.getElementById('lyrics-gradient-dir-wrap');
-            const color2Wrap = document.getElementById('lyrics-bg-color-2-wrap');
-            if (dirWrap) dirWrap.classList.toggle('hidden', !isGradient);
-            if (color2Wrap) color2Wrap.classList.toggle('hidden', !isGradient);
-
-            const resolvedBg = isGradient ? `linear-gradient(${gradDir}, ${bg}, ${bg2})` : bg;
-            card.style.background = resolvedBg;
+            card.style.background = layout === 'minimal' ? 'transparent' : bg;
             card.style.color = fg;
             card.style.borderRadius = radius + 'px';
             card.style.fontFamily = val('lyrics-font') || 'Inter, Arial, sans-serif';
-            card.style.border = '1px solid rgba(255,255,255,.06)';
-            card.style.boxShadow = '0 20px 50px rgba(0,0,0,.3)';
-
-            // Reset layout-specific overrides to Spotify Share (Default)
-            inner.style.padding = '24px';
-            inner.style.gap = '24px';
-            inner.style.border = 'none';
-            inner.style.borderRadius = '';
-            inner.style.background = 'transparent';
-            header.className = 'flex items-center gap-3.5';
-            meta.className = 'min-w-0 flex-1 text-left';
-            cover.className = 'w-12 h-12 rounded-md bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold';
-            cover.style.border = 'none';
-            cover.style.boxShadow = 'none';
-            divider.classList.add('hidden');
-            divider.style.backgroundColor = 'rgba(255,255,255,0.18)';
-            textBox.style.background = 'transparent';
-            textBox.style.padding = '0px';
-            textBox.style.borderRadius = '0px';
-            textBox.style.border = 'none';
-            textBox.style.borderLeft = 'none';
-            if (quoteMark) {
-                quoteMark.classList.add('hidden');
-                quoteMark.style.color = accent;
-                quoteMark.style.textAlign = align;
-            }
-
-            if (layout === 'karaoke') {
-                // Clean centered stacked cover (no cover shadow) + accent bar + stage lyrics
-                card.style.border = `1.5px solid ${accent}55`;
-                inner.style.padding = '26px 24px';
-                inner.style.gap = '18px';
-                header.className = 'flex flex-col items-center text-center gap-2.5';
-                meta.className = 'min-w-0 w-full text-center';
-                cover.className = 'w-16 h-16 rounded-xl bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-xl font-bold';
-                cover.style.border = `1.5px solid ${accent}66`;
-                cover.style.boxShadow = 'none';
-                divider.classList.remove('hidden');
-                divider.style.backgroundColor = accent;
-                divider.style.height = '2px';
-                divider.style.width = '48px';
-                divider.style.margin = '0 auto';
-                divider.style.borderRadius = '999px';
-            } else if (layout === 'minimal') {
-                // Clean editorial poster: compact top strip, crisp hairline divider, airy padding
-                inner.style.padding = '28px 26px';
-                inner.style.gap = '18px';
-                cover.className = 'w-9 h-9 rounded-full bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-sm font-bold';
-                divider.classList.remove('hidden');
-                divider.style.height = '1px';
-                divider.style.width = '100%';
-                divider.style.margin = '0';
-                divider.style.backgroundColor = `${accent}44`;
-            } else if (layout === 'card') {
-                // Double-framed rounded lyric sheet with elevated inner panel
-                card.style.border = `2px solid ${accent}`;
-                inner.style.padding = '20px';
-                inner.style.gap = '16px';
-                cover.className = 'w-12 h-12 rounded-xl bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold';
-                textBox.style.background = 'rgba(0, 0, 0, 0.22)';
-                textBox.style.padding = '18px';
-                textBox.style.borderRadius = Math.max(12, radius - 6) + 'px';
-                textBox.style.border = `1px solid ${accent}44`;
-            } else if (layout === 'quote') {
-                // Editorial quote layout with quote mark and accent vertical bar
-                inner.style.padding = '26px 24px';
-                inner.style.gap = '20px';
-                header.className = 'flex items-center justify-between gap-3 flex-row-reverse';
-                cover.className = 'w-11 h-11 rounded-lg bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-base font-bold';
-                textBox.style.borderLeft = `3px solid ${accent}`;
-                textBox.style.padding = '2px 0 2px 14px';
-                if (quoteMark) quoteMark.classList.remove('hidden');
-            } else if (layout === 'vinyl') {
-                // Circular vinyl record cover + centered sleek track header
-                inner.style.padding = '26px 24px';
-                inner.style.gap = '20px';
-                header.className = 'flex items-center gap-3.5';
-                cover.className = 'w-14 h-14 rounded-full bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold';
-                cover.style.border = `3px solid ${accent}66`;
-                divider.classList.remove('hidden');
-                divider.style.height = '1px';
-                divider.style.width = '100%';
-                divider.style.backgroundColor = 'rgba(255,255,255,0.14)';
-            } else if (layout === 'polaroid') {
-                // Polaroid photo card header with inner framed lyrics sheet
-                inner.style.padding = '22px';
-                inner.style.gap = '16px';
-                header.className = 'flex items-center gap-3 p-2.5 rounded-xl bg-black/20 border border-white/10';
-                cover.className = 'w-12 h-12 rounded-md bg-white/15 shrink-0 overflow-hidden flex items-center justify-center text-lg font-bold';
-                textBox.style.padding = '6px 2px';
-            }
+            card.style.border = layout === 'card' ? `1px solid ${accent}88` : '1px solid rgba(255,255,255,.06)';
+            card.style.boxShadow = layout === 'karaoke' ? `inset 0 4px 0 ${accent}` : '0 20px 50px rgba(0,0,0,.3)';
+            inner.style.padding = layout === 'minimal' ? '12px 4px' : '24px';
+            document.getElementById('lyrics-preview-divider').classList.toggle('hidden', layout === 'minimal' || layout === 'spotify');
 
             const text = document.getElementById('lyrics-preview-text');
             text.textContent = val('lyrics-text-input').trim() || 'Your lyrics will appear here.\n\nPaste lyrics to see the full preview.';
             text.style.fontSize = size + 'px';
             text.style.lineHeight = val('lyrics-line-height') || '1.15';
-            text.style.textAlign = align;
-            text.style.fontWeight = layout === 'karaoke' ? '800' : (layout === 'minimal' ? '600' : '700');
+            text.style.textAlign = val('lyrics-align') || 'left';
+            text.style.fontWeight = layout === 'karaoke' ? '800' : '700';
 
             document.getElementById('lyrics-preview-title').textContent = val('lyrics-song-title').trim() || 'Song title';
 
@@ -3870,12 +3729,12 @@ Paste lyrics to see the full preview.</div>
 
             const footerEl = document.getElementById('lyrics-preview-footer');
             footerEl.style.color = accent;
-            const centerFooter = align === 'center' || layout === 'karaoke';
-            footerEl.classList.toggle('justify-center', centerFooter);
-            footerEl.classList.toggle('justify-start', !centerFooter);
+            footerEl.classList.toggle('justify-center', (val('lyrics-align') || 'left') === 'center');
+            footerEl.classList.toggle('justify-start', (val('lyrics-align') || 'left') !== 'center');
 
             document.getElementById('lyrics-radius-value').textContent = radius + 'px';
             document.getElementById('lyrics-size-value').textContent = size + 'px';
+            const cover = document.getElementById('lyrics-preview-cover');
             const url = val('lyrics-cover-url').trim();
             cover.replaceChildren();
             if (url) {
@@ -3989,8 +3848,8 @@ Paste lyrics to see the full preview.</div>
         }
 
         function resetLyricsStyle() {
-            const defaults={'lyrics-layout':'spotify','lyrics-font':'Inter, Arial, sans-serif','lyrics-bg-mode':'solid','lyrics-gradient-dir':'180deg','lyrics-bg-color':'#7c151c','lyrics-bg-color-2':'#1e1b4b','lyrics-text-color':'#ffffff','lyrics-accent-color':'#ffffff','lyrics-radius':'24','lyrics-size':'32','lyrics-align':'left','lyrics-line-height':'1.15'};
-            Object.entries(defaults).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
+            const defaults={'lyrics-layout':'spotify','lyrics-font':'Inter, Arial, sans-serif','lyrics-bg-color':'#7c151c','lyrics-text-color':'#ffffff','lyrics-accent-color':'#ffffff','lyrics-radius':'24','lyrics-size':'32','lyrics-align':'left','lyrics-line-height':'1.15'};
+            Object.entries(defaults).forEach(([id,v])=>document.getElementById(id).value=v);
             updateLyricsPreview();
         }
 
